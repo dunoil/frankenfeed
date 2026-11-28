@@ -1,0 +1,21 @@
+{
+  "name": "frankenfeed",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal intelligence briefing app: one ranked daily brief from RSS, GitHub, YouTube transcripts and Hacker News.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest --run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}

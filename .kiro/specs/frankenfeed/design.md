@@ -25,17 +25,19 @@ Profile (config/subscriptions.json)
 ```ts
 interface SourceAdapter {
   type: SourceType;
-  fetch(profile: Profile, ctx: {now: Date; fetch: typeof fetch}): Promise<{items: RawItem[]; status: SourceStatus}>;
+  fetch(profile: Profile, ctx: {now: Date; http: Http; windowHours?: number; maxTranscripts?: number}): Promise<{items: RawItem[]; status: SourceStatus}>;
 }
 ```
 | Source | Endpoint (unauthenticated) | Signals |
 |---|---|---|
 | rss | user feed URLs, RSS 2.0/Atom parse | none (freshness only) |
 | github | `https://github.com/{o}/{r}/releases.atom`; `https://api.github.com/search/repositories?q=topic:X+pushed:>date&sort=stars` | stars |
-| youtube | `https://www.youtube.com/feeds/videos.xml?channel_id=ID`; public captions via timedtext/transcript page | transcriptAvailable |
+| youtube | `https://www.youtube.com/feeds/videos.xml?channel_id=ID`; transcript via the public watch page (see below) | transcriptAvailable |
 | hackernews | `https://hacker-news.firebaseio.com/v0/topstories.json`, `/item/{id}.json` | points, comments |
 
-All requests go through `http.ts`: timeout 10 s, 2 retries with backoff, generic UA, honor `Retry-After`. Per-feed failures are recorded and do not stop sibling feeds. YouTube summary: pick up to 3 highest-scoring sentences by term frequency (deterministic, ties by position), truncated to 400 chars.
+All requests go through `http.ts`: timeout 10 s, 2 retries with backoff, generic UA, honor `Retry-After`. Per-feed failures are recorded and do not stop sibling feeds. **YouTube transcript method (settled in task 4.3):** GET `watch?v=ID&hl=en`, read the inline `ytInitialPlayerResponse`, choose a `captionTracks` entry (manual English, auto English, other manual, other auto), GET its `baseUrl` with `fmt=json3` (only https on `*.youtube.com`), join the segments. No Data API, no key, no login. YouTube can answer datacenter IPs with a consent page, 429 or an empty 200 body; each case counts as "transcript unavailable", the item keeps the feed description with `transcript: false`, and the run stops requesting transcripts after a block or two empty answers. Fetches are capped at 10 per run. Fixtures are hand-written to match the documented page structure, not recorded live.
+
+YouTube summary: pick up to 3 highest-scoring sentences by term frequency (deterministic, ties by position), truncated to 400 chars.
 
 ## 3. Data model
 ```ts

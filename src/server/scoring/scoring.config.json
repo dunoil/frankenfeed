@@ -1,0 +1,9 @@
+{
+  "formulaVersion": "1.0.0",
+  "weights": { "recency": 0.35, "sourceWeight": 0.15, "interest": 0.3, "velocity": 0.2 },
+  "recencyHalfLifeHours": 12,
+  "windowHours": 48,
+  "defaultSourceWeights": { "rss": 0.7, "github": 0.8, "youtube": 0.6, "hn": 0.7 },
+  "interest": { "saturation": 2, "summaryMatchFactor": 0.5 },
+  "velocity": { "saturationRatePerHour": 100, "hnCommentWeight": 2 }
+}

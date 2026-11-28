@@ -2,3 +2,5 @@ node_modules/
 .kiro-login.log
 .env
 data/
+dist/
+coverage/

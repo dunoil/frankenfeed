@@ -2,30 +2,30 @@
 
 This plan is to be executed later. Each task lists the requirements it satisfies.
 
-- [ ] 1. Project scaffold
+- [x] 1. Project scaffold
   - Create `package.json`, TypeScript config, Vitest, Vite, folder layout from structure.md; keep `.kiro/` tracked.
   - _Requirements: R12.1, R12.2, R12.4_
 
-- [ ] 2. Shared types and config
-  - [ ] 2.1 Define `Item`, `ScoreFactor`, `ScoredItem`, `SourceStatus`, `Brief`, `Profile` in `src/shared/types.ts`.
+- [x] 2. Shared types and config
+  - [x] 2.1 Define `Item`, `ScoreFactor`, `ScoredItem`, `SourceStatus`, `Brief`, `Profile` in `src/shared/types.ts`.
     - _Requirements: R6.1, R9.1_
-  - [ ] 2.2 Add `config/subscriptions.example.json` and a Profile loader with validation that skips malformed entries.
+  - [x] 2.2 Add `config/subscriptions.example.json` and a Profile loader with validation that skips malformed entries.
     - _Requirements: R1.1, R1.3, R1.4_
-  - [ ] 2.3 Add `scoring.config.json` (weights, half-life, defaults, formulaVersion).
+  - [x] 2.3 Add `scoring.config.json` (weights, half-life, defaults, formulaVersion).
     - _Requirements: R8.1, R8.5_
 
-- [ ] 3. HTTP helper
+- [x] 3. HTTP helper
   - Timeout, 2 retries with backoff, generic User-Agent, `Retry-After` handling, private-IP blocking for user URLs.
   - _Requirements: R7.1, R12.3, R1.2_
 
-- [ ] 4. Source adapters (each with fixtures and parsing tests)
-  - [ ] 4.1 RSS/Atom adapter with date fallback and window filter.
+- [x] 4. Source adapters (each with fixtures and parsing tests)
+  - [x] 4.1 RSS/Atom adapter with date fallback and window filter.
     - _Requirements: R2.1, R2.2, R2.3_
-  - [ ] 4.2 GitHub adapter: releases.atom, unauthenticated search, rate-limit degrade.
+  - [x] 4.2 GitHub adapter: releases.atom, unauthenticated search, rate-limit degrade.
     - _Requirements: R3.1, R3.2, R3.3, R3.4_
-  - [ ] 4.3 YouTube adapter: channel feed, public transcript fetch, extractive summary, transcript cap and fallback.
+  - [x] 4.3 YouTube adapter: channel feed, public transcript fetch, extractive summary, transcript cap and fallback.
     - _Requirements: R4.1, R4.2, R4.3, R4.4, R4.5_
-  - [ ] 4.4 Hacker News adapter: top stories, points, comments, discussion URL.
+  - [x] 4.4 Hacker News adapter: top stories, points, comments, discussion URL.
     - _Requirements: R5.1, R5.2, R5.3_
 
 - [ ] 5. Normalization and dedupe

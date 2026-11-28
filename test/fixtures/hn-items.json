@@ -1,0 +1,8 @@
+{
+  "40000001": {"id":40000001,"type":"story","by":"pg","time":1795860000,"title":"Show HN: A tiny Rust web server","url":"https://example.com/rust-server?utm_source=hn","score":312,"descendants":180},
+  "40000002": {"id":40000002,"type":"story","by":"dang","time":1795856400,"title":"Ask HN: What are you building?","text":"<p>Tell us about it &amp; why.</p><p>Second para</p>","score":95,"descendants":240},
+  "40000003": {"id":40000003,"type":"story","by":"x","time":1795850000,"title":"Deleted story","deleted":true},
+  "40000004": {"id":40000004,"type":"job","by":"y","time":1795850000,"title":"Acme is hiring","url":"https://example.com/jobs","score":1},
+  "40000005": {"id":40000005,"type":"story","by":"z","time":1795840000,"title":"Story without comments field","url":"javascript:alert(1)","score":10},
+  "40000006": null
+}

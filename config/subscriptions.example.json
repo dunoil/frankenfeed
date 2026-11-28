@@ -1,0 +1,22 @@
+{
+  "rss": [
+    { "url": "https://github.blog/feed/", "name": "GitHub Blog" },
+    { "url": "https://blog.rust-lang.org/feed.xml", "name": "Rust Blog" },
+    { "url": "https://simonwillison.net/atom/everything/", "name": "Simon Willison", "weight": 0.8 }
+  ],
+  "github": {
+    "repos": ["nodejs/node", "microsoft/vscode", "vitejs/vite"],
+    "topics": ["llm", "rust"]
+  },
+  "youtube": [
+    { "channelId": "UCsBjURrPoezykLs9EqgamOA", "name": "Fireship" },
+    { "channelId": "UC9-y-6csu5WGm29I7JiwpnA", "name": "Computerphile" }
+  ],
+  "hn": { "enabled": true, "limit": 60 },
+  "interests": [
+    { "keyword": "rust", "weight": 1 },
+    { "keyword": "llm", "weight": 1 },
+    { "keyword": "typescript" }
+  ],
+  "sourceWeights": { "github": 0.8, "hn": 0.7 }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="en-US">
+  <id>tag:github.com,2008:https://github.com/acme/widget/releases</id>
+  <link type="text/html" rel="alternate" href="https://github.com/acme/widget/releases"/>
+  <title>Release notes from widget</title>
+  <updated>2026-11-28T08:00:00Z</updated>
+  <entry>
+    <id>tag:github.com,2008:Repository/123/v2.1.0</id>
+    <updated>2026-11-28T08:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/acme/widget/releases/tag/v2.1.0"/>
+    <title>v2.1.0</title>
+    <content type="html">&lt;h2&gt;What&amp;#39;s Changed&lt;/h2&gt;
+&lt;ul&gt;&lt;li&gt;Faster startup&lt;/li&gt;&lt;li&gt;Fix crash on empty config&lt;/li&gt;&lt;/ul&gt;</content>
+    <author><name>octocat</name></author>
+    <media:thumbnail height="30" width="30" url="https://avatars.githubusercontent.com/u/1?s=60&amp;v=4"/>
+  </entry>
+  <entry>
+    <id>tag:github.com,2008:Repository/123/v2.0.0</id>
+    <updated>2026-10-01T08:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="https://github.com/acme/widget/releases/tag/v2.0.0"/>
+    <title>v2.0.0</title>
+    <content type="html">&lt;p&gt;Old major release&lt;/p&gt;</content>
+    <author><name>octocat</name></author>
+  </entry>
+</feed>

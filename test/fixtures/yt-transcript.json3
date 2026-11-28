@@ -1,0 +1,12 @@
+{"wireMagic":"pb3","events":[
+{"tStartMs":0,"dDurationMs":2000,"segs":[{"utf8":"[Music]"}]},
+{"tStartMs":0,"dDurationMs":100,"aAppend":1,"segs":[{"utf8":"\n"}]},
+{"tStartMs":2000,"dDurationMs":4000,"segs":[{"utf8":"Rust is a systems programming language."},{"utf8":" It focuses on safety."}]},
+{"tStartMs":6000,"dDurationMs":4000,"segs":[{"utf8":"The Rust compiler checks ownership and borrowing at compile time."}]},
+{"tStartMs":10000,"dDurationMs":4000,"segs":[{"utf8":"Today we are building a small web server in Rust."}]},
+{"tStartMs":14000,"dDurationMs":3000,"segs":[{"utf8":"Please subscribe and smash that like button."}]},
+{"tStartMs":17000,"dDurationMs":4000,"segs":[{"utf8":"Ownership means every value in Rust has a single owner."}]},
+{"tStartMs":21000,"dDurationMs":4000,"segs":[{"utf8":"Borrowing lets you reference a value without taking ownership."}]},
+{"tStartMs":25000,"dDurationMs":4000,"segs":[{"utf8":"Thanks for watching, see you next time."}]},
+{"tStartMs":29000,"dDurationMs":1000}
+]}

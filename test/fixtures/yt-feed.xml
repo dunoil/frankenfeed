@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA"/>
+ <id>yt:channel:sBjURrPoezykLs9EqgamOA</id>
+ <yt:channelId>sBjURrPoezykLs9EqgamOA</yt:channelId>
+ <title>Example Channel</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA"/>
+ <author><name>Example Channel</name><uri>https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA</uri></author>
+ <published>2015-01-01T00:00:00+00:00</published>
+ <entry>
+  <id>yt:video:aaaaaaaaa01</id>
+  <yt:videoId>aaaaaaaaa01</yt:videoId>
+  <yt:channelId>sBjURrPoezykLs9EqgamOA</yt:channelId>
+  <title>Rust in 100 seconds</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=aaaaaaaaa01"/>
+  <author><name>Example Channel</name><uri>https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA</uri></author>
+  <published>2026-11-28T07:00:00+00:00</published>
+  <updated>2026-11-28T07:30:00+00:00</updated>
+  <media:group>
+   <media:title>Rust in 100 seconds</media:title>
+   <media:thumbnail url="https://i2.ytimg.com/vi/aaaaaaaaa01/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Description of the Rust video. Subscribe &amp; like.</media:description>
+   <media:community><media:starRating count="1000" average="5.00" min="1" max="5"/><media:statistics views="50000"/></media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:aaaaaaaaa02</id>
+  <yt:videoId>aaaaaaaaa02</yt:videoId>
+  <title>Yesterday evening upload</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=aaaaaaaaa02"/>
+  <author><name>Example Channel</name></author>
+  <published>2026-11-27T20:00:00+00:00</published>
+  <updated>2026-11-27T20:00:00+00:00</updated>
+  <media:group><media:description>Second video description</media:description></media:group>
+ </entry>
+ <entry>
+  <id>yt:video:aaaaaaaaa03</id>
+  <yt:videoId>aaaaaaaaa03</yt:videoId>
+  <title>Last month video</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=aaaaaaaaa03"/>
+  <author><name>Example Channel</name></author>
+  <published>2026-10-20T20:00:00+00:00</published>
+  <updated>2026-10-20T20:00:00+00:00</updated>
+  <media:group><media:description>Old</media:description></media:group>
+ </entry>
+</feed>

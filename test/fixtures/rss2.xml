@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Example Tech Blog</title>
+    <link>https://blog.example.com/</link>
+    <lastBuildDate>Sat, 28 Nov 2026 09:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Rust 2.0 &amp; the borrow checker</title>
+      <link>https://blog.example.com/rust-2?utm_source=rss</link>
+      <pubDate>Sat, 28 Nov 2026 10:00:00 GMT</pubDate>
+      <dc:creator>Ada Lovelace</dc:creator>
+      <description><![CDATA[<p>We shipped <b>Rust 2.0</b> today.&nbsp;Read more.</p>]]></description>
+    </item>
+    <item>
+      <title>Undated post uses the feed date</title>
+      <link>/undated</link>
+      <description>No pubDate here.</description>
+    </item>
+    <item>
+      <title>Old post outside the window</title>
+      <link>https://blog.example.com/old</link>
+      <pubDate>Mon, 10 Nov 2026 10:00:00 GMT</pubDate>
+      <description>Too old.</description>
+    </item>
+    <item>
+      <title>Future dated junk</title>
+      <link>https://blog.example.com/future</link>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Item without a link</title>
+      <pubDate>Sat, 28 Nov 2026 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Guid permalink only</title>
+      <guid isPermaLink="true">https://blog.example.com/guid-post</guid>
+      <pubDate>Sat, 28 Nov 2026 08:30:00 GMT</pubDate>
+      <content:encoded><![CDATA[<div>Full <i>content</i> body</div>]]></content:encoded>
+    </item>
+  </channel>
+</rss>
