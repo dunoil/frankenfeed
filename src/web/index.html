@@ -3,11 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FrankenFeed</title>
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="FrankenFeed: your five things for today, and why each one made the cut." />
+    <title>FrankenFeed: your daily brief</title>
+    <script src="/theme-init.js"></script>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <main id="app"><h1>FrankenFeed</h1><p>Your daily brief is coming soon.</p></main>
+    <a class="skip" href="#main">Skip to the brief</a>
+    <header class="site">
+      <div>
+        <h1>FrankenFeed</h1>
+        <p id="meta" class="meta">Loading…</p>
+      </div>
+      <div class="controls">
+        <button id="refresh" type="button" class="btn">Refresh</button>
+        <button id="theme-toggle" type="button" class="btn btn-quiet">Theme</button>
+      </div>
+    </header>
+    <div id="banners"></div>
+    <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+    <main id="main" tabindex="-1">
+      <div id="content" aria-busy="true"><p class="loading">Loading your brief…</p></div>
+      <noscript><p class="banner banner-failed">FrankenFeed needs JavaScript to show the brief.</p></noscript>
+    </main>
+    <footer id="sources"></footer>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
