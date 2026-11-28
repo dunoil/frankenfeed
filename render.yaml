@@ -1,0 +1,14 @@
+# Documents the live service (created from the Render dashboard with these
+# same values). Do not connect this repo as a Blueprint without first
+# deleting the dashboard service, or Render will create a second one.
+services:
+  - type: web
+    name: frankenfeed
+    env: node
+    region: singapore
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 24

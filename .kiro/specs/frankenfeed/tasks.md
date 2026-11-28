@@ -33,7 +33,7 @@ This plan is to be executed later. Each task lists the requirements it satisfies
     - _Requirements: R6.2, R6.4_
   - [x] 5.2 Dedupe and merge logic.
     - _Requirements: R6.1, R6.3_
-  - [x]* 5.3 Unit tests for canonicalization and merge.
+  - [x] 5.3 Unit tests for canonicalization and merge.
     - _Requirements: R6.2, R6.3_
 
 - [x] 6. Deterministic scoring
@@ -45,7 +45,7 @@ This plan is to be executed later. Each task lists the requirements it satisfies
     - _Requirements: R9.1_
   - [x] 6.4 Implement reason generator from the breakdown with fixed templates and fallback.
     - _Requirements: R9.2, R9.3, R9.4_
-  - [x]* 6.5 Determinism tests: repeat runs, shuffled input, ties, reason snapshots.
+  - [x] 6.5 Determinism tests: repeat runs, shuffled input, ties, reason snapshots.
     - _Requirements: R8.2, R8.3, R9.3_
 
 - [x] 7. Brief orchestration and cache
@@ -72,8 +72,8 @@ This plan is to be executed later. Each task lists the requirements it satisfies
   - Scan the repo for keys/tokens, confirm no env secrets, confirm `.kiro/` is not ignored.
   - _Requirements: R12.1, R12.2, R12.4_
 
-- [ ] 11. Deploy and submission
+- [x] 11. Deploy and submission
   - [x] 11.1 Documentation: README usage, license check, demo video notes (`docs/DEMO_NOTES.md`), Kiro usage write-up (`docs/KIRO_USAGE.md`).
     - _Requirements: R12.1, R12.2_
-  - [ ] 11.2 Deploy to a free host and put the working app URL in the README. Done by the owner, outside the sandbox.
+  - [x] 11.2 Deploy to a free host and put the working app URL in the README. Done 28 Nov 2026: Render free tier, Singapore, https://frankenfeed.onrender.com (created from the dashboard with GitHub sign-in; settings recorded in render.yaml). App URL is in the README and the repo homepage.
     - _Requirements: R11.4, R12.1_

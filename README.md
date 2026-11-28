@@ -1,5 +1,7 @@
 # FrankenFeed — Kiroween 2026
 
+Live: https://frankenfeed.onrender.com
+
 Personal intelligence briefing app (Frankenstein category) for the Kiroween 2026 hackathon (AWS, Devpost, $100K+).
 
 ## The moment
@@ -12,17 +14,17 @@ FrankenFeed stitches live signals into one ranked daily brief:
 
 - **RSS feeds** the user subscribes to (tech news, blogs, release notes)
 - **GitHub activity** (releases and trending repos in the user's areas)
-- **YouTube transcripts** (new videos from subscribed channels, summarized from the transcript)
+- **YouTube videos** (new videos from subscribed channels; the summary uses the transcript when YouTube serves one, otherwise the video description)
 - **Hacker News** (top stories, with discussion signal)
 
-Every item is scored and ranked with a transparent reason (recency, source weight, user interest match, discussion velocity). Every brief shows its sources and links back to them.
+Every item is scored and ranked with a transparent reason (recency, source weight, user interest match, popularity). Every brief shows its sources and links back to them.
 
 ## Stack
 
 - Frontend: single-page web app, fast and readable, dark and light themes
-- Backend: small Node service (or serverless-style handlers) that fetches, normalizes, scores, and caches the daily brief
+- Backend: small Node HTTP service that fetches, normalizes, scores, and caches the daily brief
 - No paid services. All sources are free public feeds and APIs. No API keys in the repo.
-- Built with Kiro: specs, steering files, hooks, and MCP servers live in `.kiro/` at the repo root (NOT gitignored, per contest rules).
+- Built with Kiro: the spec (requirements, design, tasks) and steering files live in `.kiro/` at the repo root (NOT gitignored, per contest rules). Agent hooks and an MCP fetch server config were added during pre-submission hardening; see [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md).
 
 ## Quick start
 
@@ -80,13 +82,13 @@ All optional, none secret:
 
 ## How ranking works
 
-Each item gets a score from four factors, with fixed weights (formula version 1.0.0):
+Each item gets a score from four factors, with fixed weights (formula version 1.1.0):
 
 ```
-score = 0.35 * recency + 0.15 * source weight + 0.30 * interest match + 0.20 * discussion velocity
+score = 0.35 * recency + 0.15 * source weight + 0.30 * interest match + 0.20 * popularity
 ```
 
-Recency halves every 12 hours. Interest counts your keywords in the title (full) or summary (half). Velocity is points and comments per hour on Hacker News, or stars per hour for GitHub repos. Ties break by newer publish time, then by URL. Same inputs always give the same order, and every item shows the top factors as a reason, such as "Published 2h ago, matches your interest in rust, 180 HN comments". The full breakdown is stored with each item and shown under "Score breakdown". The weights live in `src/server/scoring/scoring.config.json`.
+Recency halves every 12 hours. Interest counts your keywords in the title (full) or summary (half). Popularity is discussion per hour on Hacker News (points plus twice the comments, saturating at 100 per hour), or total stars for GitHub repos (log scale, saturating at 20,000 stars). Formula 1.1.0 changed the GitHub side: it used to share the per-hour saturation, which made every trending repo score the full 0.20 and the top of the brief a GitHub list; total stars now differentiate trending repos. Ties break by newer publish time, then by URL. Same inputs always give the same order, and every item shows the top factors as a reason, such as "Published 2h ago, matches your interest in rust, 180 HN comments". The full breakdown is stored with each item and shown under "Score breakdown". The weights live in `src/server/scoring/scoring.config.json`.
 
 ## Known limits
 
@@ -94,6 +96,9 @@ Recency halves every 12 hours. Interest counts your keywords in the title (full)
 - GitHub's unauthenticated API allows few requests per hour. When it is exhausted, the GitHub source is marked degraded and the rest of the brief is unaffected.
 - If every source fails, the previous brief is shown with a "stale" banner.
 - The cache is a folder of JSON files. On a host with an ephemeral disk, the brief is rebuilt after a restart.
+- The deployed demo runs the example profile above; clone the repo and edit `config/subscriptions.json` to use your own list. The full ranked list is a compact index (title plus reason); the top 5 cards carry the summaries.
+- The deployed host is Render's free tier: the instance sleeps after about 15 minutes idle, so the first request after idle takes longer, and the in-process 06:00 UTC daily refresh is missed while it sleeps. The brief rebuilds on the first request after a restart or wake.
+- The demo video was recorded 28 Nov 2026; scores in it change as the live brief refreshes.
 
 ## Development
 
@@ -105,6 +110,10 @@ npm run check:rules  # no secrets, no env files, .kiro/ tracked and not ignored
 
 More: [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md) (how Kiro was used), [`docs/DEMO_NOTES.md`](docs/DEMO_NOTES.md) (demo video plan), and the spec in [`.kiro/specs/frankenfeed/`](.kiro/specs/frankenfeed/).
 
+## Deployment
+
+The live app runs on Render (free tier, Singapore, Node 24), auto-deployed from `master`. The exact settings are recorded in [`render.yaml`](render.yaml): build command `npm install --include=dev && npm run build`, start command `npm start`, `NODE_VERSION=24`. The service was created from the Render dashboard with those same values, so `render.yaml` documents it; do not connect it as a Blueprint without first deleting the dashboard service, or you will create a second one.
+
 ## Contest rules that shape this repo
 
 - Submission deadline: 4 Dec 2026 14:00 PT (5 Dec 06:00 WITA)
@@ -112,15 +121,9 @@ More: [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md) (how Kiro was used), [`docs/DEM
 - Working app URL, text description, public YouTube demo under 3 minutes
 - Detailed Kiro usage write-up
 - `/.kiro` directory at the repo root, NOT gitignored (disqualification risk if missing)
-- Credits are strictly for building the submission; 4,000 Kiroween credits on the account (bucket `kiroween26`, 0/4000 used, expires 31 Dec 2026 23:59 PT)
-
-## Accounts
-
-- Kiro: Sign in with Google as pasticairterusan@gmail.com, Free plan.
-- Devpost: dunoil (name Ahmad Riduan, matches KTP for Didit verification, completed 24 Nov 2026).
-- Kiro CLI 3.5.0 on the VM, device-flow sign-in.
 
 ## Status
 
-- 28 Nov 2026: credits redeemed and verified (4,000 available). Build starting.
-- 28 Nov 2026: spec written; tasks 1 to 10 implemented (sources, ranking, cache, API, web app, rules check) and documented. Remaining: deploy and put the app URL here.
+- 28 Nov 2026: credits redeemed and verified (4,000 available). Spec written; tasks 1 to 10 implemented and documented.
+- 28 Nov 2026 23:42 WITA: deployed to Render (free tier, Singapore) at https://frankenfeed.onrender.com.
+- 29 Nov 2026: pre-submission hardening (formula 1.1.0, hooks, MCP config, property tests, live smoke test). Demo video ready (85.80 s, judged 90/100); YouTube upload and Devpost submission pending owner approval.
