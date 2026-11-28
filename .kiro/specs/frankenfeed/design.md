@@ -57,7 +57,9 @@ interface Item {
   signals: {points?: number; comments?: number; stars?: number; transcript?: boolean; discussionUrl?: string};
 }
 
-interface ScoreFactor { name: 'recency'|'sourceWeight'|'interest'|'velocity'; value: number; weight: number; contribution: number; detail: string; }
+interface ScoreFactor { name: 'recency'|'sourceWeight'|'interest'|'velocity'; raw: number; value: number; weight: number; contribution: number; detail: string; }
+// raw = the underlying measure: recency = age in hours, interest = weighted keyword matches, velocity = signals per hour, sourceWeight = the weight.
+// value and contribution are rounded to 6 decimals; the total score is round4(sum of unrounded contributions), so contributions sum to the score within 1e-4.
 interface ScoredItem extends Item {
   rank: number;
   score: number;           // sum of contributions, rounded to 4 dp
@@ -91,6 +93,7 @@ interface Profile {
 
 ## 4. Normalization and dedupe
 - canonicalUrl: lowercase scheme/host, strip `www.`, fragment, default ports, trailing slash, tracking params (`utm_*`, `ref`, `fbclid`, `gclid`, `mc_*`), sort query params. HN items with an external URL use that URL and keep `discussionUrl`; Ask HN items use the HN item URL.
+- Implemented in `src/server/normalize.ts`. Output is independent of input order and sorted by canonicalUrl. Entries with an invalid URL, empty title or invalid date are dropped. `www.` is removed from the host; the scheme is kept (http and https stay distinct).
 - Dedupe by canonicalUrl. Merge: earliest `publishedAt`, max of numeric signals, concatenated `sources`, longest non-empty summary, title from the highest sourceWeight source.
 
 ## 5. Ranking design
@@ -100,7 +103,7 @@ Pure function, formula version `1.0.0`. All factor values are in [0,1].
 score = round4( wR*recency + wS*sourceWeight + wI*interest + wV*velocity )
 default weights: wR=0.35, wS=0.15, wI=0.30, wV=0.20  (sum 1.0, in scoring.config.json)
 ```
-- **recency** = `0.5 ^ (ageHours / halfLife)`, halfLife = 12 h, `ageHours = max(0, (now - publishedAt)/3600000)`. Items older than the window are dropped before scoring.
+- **recency** = `0.5 ^ (ageHours / halfLife)`, halfLife = 12 h, `ageHours = max(0, (now - publishedAt)/3600000)`. 
 - **sourceWeight** = per-feed weight, else per-type default, clamped to [0,1]. Defaults: rss 0.7, github 0.8, youtube 0.6, hn 0.7. Profile can override.
 - **interest** = `min(1, sum(weight_k for matched keywords) / 2)`. Keyword match is case-insensitive whole-word in title + summary (title matches count fully, summary-only matches count 0.5). Keyword weight default 1.
 - **velocity** (discussion velocity), per hour of age, `ageH = max(ageHours, 1)`:
@@ -109,18 +112,22 @@ default weights: wR=0.35, wS=0.15, wI=0.30, wV=0.20  (sum 1.0, in scoring.config
   - others: 0
   - `velocity = min(1, log10(1 + raw) / log10(1 + 100))` (a raw rate of 100 per hour saturates).
 - Breakdown stores `value`, `weight`, `contribution = value*weight` per factor. `score` = sum of contributions rounded to 4 dp.
+- **Window**: before scoring, items older than `windowHours` (48) or dated more than 1 h in the future are dropped (`rankItems`).
+- **Per-feed weight**: an RSS item uses the `weight` of the subscription whose `name` equals the item's source; a merged item uses the highest weight among its sources.
+- **Velocity rate**: `max((points + 2*comments)/ageH, stars/ageH)`.
+- **Interest**: keywords match whole words, case-insensitively (Unicode letters and digits as word characters).
 - **Order**: score desc, publishedAt desc, canonicalUrl asc (code-unit comparison). Rank is 1-based. Top 5 = first 5.
 - No randomness, no network, `now` = `generatedAt` passed in.
 
 ### Reason generation (pure)
-1. Take factors with contribution > 0, sort by contribution desc (ties by fixed order: recency, interest, velocity, sourceWeight), keep the top 3.
+1. Take factors with contribution > 0, sort by contribution desc (ties by fixed order: recency, interest, velocity, sourceWeight), keep the top 3. A factor with nothing to say (interest without a match, velocity without signals) is skipped.
 2. Render each with a fixed template from its detail:
    - recency: `Published {n}h ago` (`{n}m` under 1 h, `{n}d` over 48 h)
    - interest: `matches your interest in {k1, k2}`
    - velocity: `{comments} HN comments` / `{points} HN points` / `{stars} stars`
    - sourceWeight: `from {source}`
-3. Join with ", ", capitalize the first letter. Example: "Published 2h ago, matches your interest in rust, 180 HN comments".
-4. Fallback when fewer than two parts: always append `from {source}`.
+3. Render the selected parts in a fixed order (recency, interest, velocity, source) and join with ", ", capitalizing the first letter. Example: "Published 2h ago, matches your interest in rust, 180 HN comments".
+4. Fallback when fewer than two parts: add `Published {age}` if missing and `from {source}`.
 
 ## 6. Interfaces
 - `GET /api/brief` returns `Brief` (today's cached, or builds it). `?date=YYYY-MM-DD` returns a cached past brief or 404.
@@ -134,6 +141,16 @@ default weights: wR=0.35, wS=0.15, wI=0.30, wV=0.20  (sum 1.0, in scoring.config
 - Theme via CSS variables with `data-theme`, defaulting to `prefers-color-scheme`, saved in `localStorage`.
 - Render text via `textContent`, never `innerHTML`, since feed content is untrusted.
 - Stale/failed/empty banners per R7 and R10.8.
+
+## 7b. Brief orchestration and cache (`src/server/brief.ts`, `src/server/cache.ts`)
+- `buildBrief(profile, {http, scoring, now, adapters})` reads the clock once, runs all adapters with `Promise.allSettled`, turns a throwing adapter into a `failed` status, normalizes, ranks and returns the `Brief`. Statuses are listed in the fixed order rss, github, youtube, hn.
+- `createFileCache(dir)`: one `brief-YYYY-MM-DD.json` per UTC date. Writes go to a temp file in the same directory and are renamed into place. Corrupt or mismatched files read as missing. Dates are validated before building a path.
+- `createBriefService(deps, cache).getBrief(profile, {force})`:
+  1. Not forced and today's brief is cached: return it without fetching sources.
+  2. Otherwise build. Concurrent calls share one in-flight build.
+  3. If at least one source did not fail: write the cache and return the brief.
+  4. If every source failed and any earlier brief exists: return that brief with `stale: true`; the cache file is not touched.
+  5. If every source failed and nothing is cached: return the empty failed brief without caching it, so the next call retries.
 
 ## 8. Error handling
 Adapters never throw to the orchestrator; they return statuses. Orchestrator uses `Promise.allSettled`. Total failure keeps the previous cached Brief and marks `stale`.

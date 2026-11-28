@@ -28,30 +28,30 @@ This plan is to be executed later. Each task lists the requirements it satisfies
   - [x] 4.4 Hacker News adapter: top stories, points, comments, discussion URL.
     - _Requirements: R5.1, R5.2, R5.3_
 
-- [ ] 5. Normalization and dedupe
-  - [ ] 5.1 `canonicalizeUrl` and stable id generation.
+- [x] 5. Normalization and dedupe
+  - [x] 5.1 `canonicalizeUrl` and stable id generation.
     - _Requirements: R6.2, R6.4_
-  - [ ] 5.2 Dedupe and merge logic.
+  - [x] 5.2 Dedupe and merge logic.
     - _Requirements: R6.1, R6.3_
-  - [ ]* 5.3 Unit tests for canonicalization and merge.
+  - [x]* 5.3 Unit tests for canonicalization and merge.
     - _Requirements: R6.2, R6.3_
 
-- [ ] 6. Deterministic scoring
-  - [ ] 6.1 Implement recency, sourceWeight, interest, velocity and total score as pure functions.
+- [x] 6. Deterministic scoring
+  - [x] 6.1 Implement recency, sourceWeight, interest, velocity and total score as pure functions.
     - _Requirements: R8.1, R8.2, R8.4_
-  - [ ] 6.2 Implement ordering and tie-breaking, ranks and top 5.
+  - [x] 6.2 Implement ordering and tie-breaking, ranks and top 5.
     - _Requirements: R8.3_
-  - [ ] 6.3 Store per-item breakdown.
+  - [x] 6.3 Store per-item breakdown.
     - _Requirements: R9.1_
-  - [ ] 6.4 Implement reason generator from the breakdown with fixed templates and fallback.
+  - [x] 6.4 Implement reason generator from the breakdown with fixed templates and fallback.
     - _Requirements: R9.2, R9.3, R9.4_
-  - [ ]* 6.5 Determinism tests: repeat runs, shuffled input, ties, reason snapshots.
+  - [x]* 6.5 Determinism tests: repeat runs, shuffled input, ties, reason snapshots.
     - _Requirements: R8.2, R8.3, R9.3_
 
-- [ ] 7. Brief orchestration and cache
-  - [ ] 7.1 `buildBrief` with isolated adapters via `Promise.allSettled` and per-source statuses.
+- [x] 7. Brief orchestration and cache
+  - [x] 7.1 `buildBrief` with isolated adapters via `Promise.allSettled` and per-source statuses.
     - _Requirements: R7.2, R7.3, R8.5_
-  - [ ] 7.2 Atomic date-keyed cache, serve-today logic, stale fallback.
+  - [x] 7.2 Atomic date-keyed cache, serve-today logic, stale fallback.
     - _Requirements: R7.4, R11.1, R11.2, R11.3, R11.5_
 
 - [ ] 8. API handlers and scheduling
