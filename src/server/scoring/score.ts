@@ -67,12 +67,23 @@ export function interestMatch(item: Item, profile: Profile, cfg: ScoringConfig):
   return { raw, matched };
 }
 
-export function velocityRate(item: Item, age: number, cfg: ScoringConfig): number {
+/**
+ * Discussion-velocity rate and the honest detail string for it. The rate is
+ * max(HN signals/hour, GitHub stars/hour) with the age floored at 1h, so for a
+ * young GitHub item the rate equals the raw star count. The detail therefore
+ * names the raw signal and the age instead of presenting that count as a
+ * per-hour discussion rate: "11067 signals/hour" reads as fabricated, while
+ * "11067 total stars, age 0.36h" states what the number actually is.
+ */
+export function velocityRate(item: Item, age: number, cfg: ScoringConfig): { rate: number; detail: string } {
   const ageH = Math.max(age, 1);
   const s = item.signals;
   const hn = ((s.points ?? 0) + cfg.velocity.hnCommentWeight * (s.comments ?? 0)) / ageH;
   const gh = (s.stars ?? 0) / ageH;
-  return Math.max(hn, gh);
+  if (hn >= gh) {
+    return { rate: hn, detail: `${s.points ?? 0} points, ${s.comments ?? 0} comments, age ${round4(age)}h` };
+  }
+  return { rate: gh, detail: `${s.stars ?? 0} total stars, age ${round4(age)}h` };
 }
 
 export function velocityValue(rate: number, cfg: ScoringConfig): number {
@@ -88,12 +99,13 @@ export interface ScoreResult {
 export function scoreItem(item: Item, profile: Profile, cfg: ScoringConfig, now: Date): ScoreResult {
   const age = ageHours(item, now);
   const match = interestMatch(item, profile, cfg);
-  const rate = velocityRate(item, age, cfg);
+  const vel = velocityRate(item, age, cfg);
+  const rate = vel.rate;
   const sw = itemSourceWeight(item, profile, cfg);
   const raws: Record<FactorName, { raw: number; value: number; detail: string }> = {
     recency: { raw: age, value: recencyValue(age, cfg.recencyHalfLifeHours), detail: `age ${round4(age)}h, half-life ${cfg.recencyHalfLifeHours}h` },
     interest: { raw: match.raw, value: clamp01(match.raw / cfg.interest.saturation), detail: match.matched.length ? `matched: ${match.matched.join(', ')}` : 'no interest matched' },
-    velocity: { raw: rate, value: velocityValue(rate, cfg), detail: `${round4(rate)} signals/hour` },
+    velocity: { raw: rate, value: velocityValue(rate, cfg), detail: vel.detail },
     sourceWeight: { raw: sw, value: sw, detail: `weight ${sw}` },
   };
   const breakdown = FACTOR_ORDER.map((name): ScoreFactor => {

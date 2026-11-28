@@ -52,6 +52,22 @@ describe('scoreItem', () => {
     expect(r.breakdown.map((f) => f.name)).toEqual(['recency', 'interest', 'velocity', 'sourceWeight']);
   });
 
+  it('velocity detail names the raw signal, never a fabricated per-hour rate', () => {
+    // A young GitHub item: the rate equals the raw star count (age floored at 1h),
+    // so the detail must say "total stars", not "signals/hour".
+    const gh = scoreItem(
+      mk({ title: 'Repo', sourceType: 'github', publishedAt: hoursAgo(0.3586), signals: { stars: 11067 } }),
+      profile, cfg, NOW,
+    ).breakdown.find((f) => f.name === 'velocity')!;
+    expect(gh.detail).toBe('11067 total stars, age 0.3586h');
+    expect(gh.detail).not.toContain('signals/hour');
+    const hn = scoreItem(
+      mk({ title: 'Post', publishedAt: hoursAgo(12), signals: { points: 100, comments: 50 } }),
+      profile, cfg, NOW,
+    ).breakdown.find((f) => f.name === 'velocity')!;
+    expect(hn.detail).toBe('100 points, 50 comments, age 12h');
+  });
+
   it('stores a breakdown whose contributions sum to the score (within rounding)', () => {
     const r = scoreItem(mk({ title: 'LLM and Rust', summary: '', signals: { stars: 500 } }), profile, cfg, NOW);
     const sum = r.breakdown.reduce((s, f) => s + f.contribution, 0);
