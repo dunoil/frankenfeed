@@ -54,24 +54,26 @@ This plan is to be executed later. Each task lists the requirements it satisfies
   - [x] 7.2 Atomic date-keyed cache, serve-today logic, stale fallback.
     - _Requirements: R7.4, R11.1, R11.2, R11.3, R11.5_
 
-- [ ] 8. API handlers and scheduling
+- [x] 8. API handlers and scheduling
   - `GET /api/brief`, `POST /api/refresh` with 10-minute rate limit, scheduled daily handler, small HTTP server wrapper.
   - _Requirements: R11.2, R11.3, R11.4_
 
-- [ ] 9. Frontend SPA
-  - [ ] 9.1 Page shell, data loading, top 5 section and full ranked list with reason, source and original link.
+- [x] 9. Frontend SPA
+  - [x] 9.1 Page shell, data loading, top 5 section and full ranked list with reason, source and original link.
     - _Requirements: R10.1, R10.2, R10.3_
-  - [ ] 9.2 Breakdown expander, source status footer, stale/empty banners.
+  - [x] 9.2 Breakdown expander, source status footer, stale/empty banners.
     - _Requirements: R10.4, R10.7, R10.8_
-  - [ ] 9.3 Dark and light themes with OS default and persistence.
+  - [x] 9.3 Dark and light themes with OS default and persistence.
     - _Requirements: R10.5_
-  - [ ] 9.4 Performance and accessibility pass (keyboard, contrast, `textContent` rendering).
+  - [x] 9.4 Performance and accessibility pass (keyboard, contrast, `textContent` rendering).
     - _Requirements: R10.6_
 
-- [ ] 10. Secrets and rules check
+- [x] 10. Secrets and rules check
   - Scan the repo for keys/tokens, confirm no env secrets, confirm `.kiro/` is not ignored.
   - _Requirements: R12.1, R12.2, R12.4_
 
 - [ ] 11. Deploy and submission
-  - Deploy to a free host, add README usage, license check, demo video notes, Kiro usage write-up.
-  - _Requirements: R11.4, R12.1_
+  - [x] 11.1 Documentation: README usage, license check, demo video notes (`docs/DEMO_NOTES.md`), Kiro usage write-up (`docs/KIRO_USAGE.md`).
+    - _Requirements: R12.1, R12.2_
+  - [ ] 11.2 Deploy to a free host and put the working app URL in the README. Done by the owner, outside the sandbox.
+    - _Requirements: R11.4, R12.1_

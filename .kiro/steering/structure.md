@@ -14,12 +14,16 @@ src/
     normalize.ts        raw -> Item, canonical URL, dedupe
     scoring/            score.ts, reason.ts, scoring.config.json
     brief.ts            build + cache the daily brief
-    handlers/           brief.ts, refresh.ts (serverless-style)
-    http.ts             fetch helper: timeout, retry, User-Agent
-  web/                  index.html, main.ts, styles.css, components
+    handlers/           app.ts (brief, refresh, daily, router), limiter.ts, schedule.ts, respond.ts
+    server.ts, main.ts  node:http wrapper with static files; `npm start` entry
+    cache.ts, config.ts file cache; profile and scoring-config loaders
+    http.ts             fetch helper: timeout, retry, User-Agent, private-IP block
+  web/                  index.html, main.ts, render.ts, view.ts, styles.css, public/theme-init.js
   shared/types.ts       Item, ScoreBreakdown, Brief, Profile
 config/subscriptions.example.json   user's own list (no secrets)
-test/                   unit tests and fixtures/
+test/                   unit tests, fakedom.ts, helpers.ts and fixtures/
+scripts/check-rules.ts  secrets, env-file and .kiro/ check (npm run check:rules)
+docs/                   KIRO_USAGE.md, DEMO_NOTES.md
 data/                   runtime cache (gitignored)
 ```
 

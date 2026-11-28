@@ -28,3 +28,7 @@
 
 ## Error handling
 - Each source adapter runs in isolation and returns `{items, error?}`. One failing source never fails the brief; the brief lists per-source status.
+
+## Runtime notes
+- Node 22.18 or newer runs the TypeScript sources directly (`npm start` uses `node src/server/main.ts`), so source files use `.ts` import extensions, `import type` for types, and no enums, namespaces or constructor parameter properties.
+- Only non-secret environment variables are read (`PORT`, `HOST`, `FRANKENFEED_*`). `npm run check:rules` fails the build if a secret-named variable is read, a key or token appears in the repo, or `.kiro/` is ignored.

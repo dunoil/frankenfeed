@@ -130,17 +130,23 @@ default weights: wR=0.35, wS=0.15, wI=0.30, wV=0.20  (sum 1.0, in scoring.config
 4. Fallback when fewer than two parts: add `Published {age}` if missing and `from {source}`.
 
 ## 6. Interfaces
-- `GET /api/brief` returns `Brief` (today's cached, or builds it). `?date=YYYY-MM-DD` returns a cached past brief or 404.
-- `POST /api/refresh` rebuilds the Brief, rate limited to one per 10 minutes (429 with `Retry-After`).
-- Scheduled handler `daily()` calls `buildBrief`.
-- No auth, no keys. CORS limited to same origin.
+Code: `src/server/handlers/` (`app.ts`, `limiter.ts`, `schedule.ts`, `respond.ts`), `src/server/server.ts`, `src/server/main.ts`.
+- `GET /api/brief` (also `HEAD`) returns `Brief`: today's cached brief, or builds it. `?date=YYYY-MM-DD` returns a cached past brief: 400 for a malformed or impossible date, 404 when none is cached. Other methods: 405 with `Allow`. Unexpected errors return a generic 500 (`{"error": ...}`) and log the detail server-side.
+- `POST /api/refresh` forces a rebuild. A request whose `Origin` header differs from the request host gets 403. At most one refresh per 10 minutes: the limiter counts every attempt (failed ones too) and today's non-stale cached brief's `generatedAt`; a blocked call gets 429 with `Retry-After` in seconds. A refresh where every source fails serves the previous brief marked `stale` (see 7b).
+- Scheduled handler `createDailyHandler` forces a rebuild; `scheduleDaily` runs it every day at `FRANKENFEED_DAILY_UTC_HOUR` (default 06:00 UTC) with an unref'd timer. A failing run is logged and the next day is still scheduled.
+- `createAppServer({api, staticDir})` is a plain `node:http` server: `/api/*` goes to the router, everything else is static files from `dist/web` (path-traversal safe, SPA fallback for extensionless paths, long cache for `/assets/`). Every response carries a CSP (`default-src 'self'`, no inline script or style), `nosniff`, `no-referrer` and `X-Frame-Options: DENY`.
+- Entry point `src/server/main.ts` (`npm start`). Settings come from non-secret environment variables only: `PORT`, `HOST`, `FRANKENFEED_PROFILE`, `FRANKENFEED_DATA_DIR`, `FRANKENFEED_STATIC_DIR`, `FRANKENFEED_DAILY_UTC_HOUR`. The profile defaults to `config/subscriptions.json` (gitignored, the user's own list) and falls back to `config/subscriptions.example.json`.
+- No auth, no keys. The API is same-origin only (no CORS headers).
 
 ## 7. Frontend
-- Single page: header (date, theme toggle, refresh), "Top 5 in 60 seconds" cards, "Full ranked list", source status footer.
-- Item card: rank, title linking to the original (`rel="noopener noreferrer"`, new tab), source badge, reason line, "Why?" expander with the breakdown table.
-- Theme via CSS variables with `data-theme`, defaulting to `prefers-color-scheme`, saved in `localStorage`.
-- Render text via `textContent`, never `innerHTML`, since feed content is untrusted.
-- Stale/failed/empty banners per R7 and R10.8.
+Code: `src/web/` (`index.html`, `main.ts` wiring, `render.ts` DOM builders, `view.ts` pure helpers, `styles.css`, `public/theme-init.js`).
+- Single page: header (brief date and generation time, refresh button, theme toggle), banners, "Top 5 for today" cards, "Everything, ranked" (a closed `<details>`; its list is built on first open to keep first paint fast), source status footer with formula version.
+- Item card: rank, title linking to the original (`rel="noopener noreferrer"`, new tab, http(s) only), source badge, relative time, host, reason line ("Why it ranks"), summary on top-5 cards, a Hacker News discussion link when present, and a "Score breakdown" `<details>` with a table (factor, detail, value, weight, points, total).
+- Theme via CSS variables. The OS preference applies unless the user chose a theme; the choice is saved in `localStorage` (`ff-theme`) and applied before first paint by `theme-init.js` (an external script, so the CSP needs no inline script).
+- All feed-derived text is set with `createTextNode`/`textContent`; there is no HTML-string rendering anywhere (a test scans `src/web`). Links with other schemes (`javascript:`, `data:`) are not rendered as links.
+- Banners (R10.8, R7.4): stale (previous brief shown), failed (every source failed), empty (nothing in the window), degraded (some sources failed or degraded).
+- Accessibility: skip link, landmarks, one `h1` and ordered headings, `:focus-visible` outlines, 44px buttons, `aria-live` status region for refresh results, `aria-busy` while loading, reduced-motion support, status shown as text and not by color alone. A test computes WCAG contrast for every text/background pair in the light and dark palettes (all at least 4.5:1).
+- Refresh errors: 429 shows "try again in about N minutes"; other failures keep the shown brief.
 
 ## 7b. Brief orchestration and cache (`src/server/brief.ts`, `src/server/cache.ts`)
 - `buildBrief(profile, {http, scoring, now, adapters})` reads the clock once, runs all adapters with `Promise.allSettled`, turns a throwing adapter into a `failed` status, normalizes, ranks and returns the `Brief`. Statuses are listed in the fixed order rss, github, youtube, hn.
