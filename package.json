@@ -5,12 +5,16 @@
   "description": "Personal intelligence briefing app: one ranked daily brief from RSS, GitHub, YouTube transcripts and Hacker News.",
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "start": "node src/server/main.ts",
     "test": "vitest --run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:rules": "node scripts/check-rules.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
