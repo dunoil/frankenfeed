@@ -97,7 +97,7 @@ interface Profile {
 - Dedupe by canonicalUrl. Merge: earliest `publishedAt`, max of numeric signals, concatenated `sources`, longest non-empty summary, title from the highest sourceWeight source.
 
 ## 5. Ranking design
-Pure function, formula version `1.0.0`. All factor values are in [0,1].
+Pure function, formula version `1.1.0`. All factor values are in [0,1].
 
 ```
 score = round4( wR*recency + wS*sourceWeight + wI*interest + wV*velocity )
@@ -106,15 +106,15 @@ default weights: wR=0.35, wS=0.15, wI=0.30, wV=0.20  (sum 1.0, in scoring.config
 - **recency** = `0.5 ^ (ageHours / halfLife)`, halfLife = 12 h, `ageHours = max(0, (now - publishedAt)/3600000)`. 
 - **sourceWeight** = per-feed weight, else per-type default, clamped to [0,1]. Defaults: rss 0.7, github 0.8, youtube 0.6, hn 0.7. Profile can override.
 - **interest** = `min(1, sum(weight_k for matched keywords) / 2)`. Keyword match is case-insensitive whole-word in title + summary (title matches count fully, summary-only matches count 0.5). Keyword weight default 1.
-- **velocity** (discussion velocity), per hour of age, `ageH = max(ageHours, 1)`:
-  - HN: `raw = (points + 2*comments) / ageH`
-  - GitHub: `raw = stars / ageH` for repos, 0 for releases
+- **velocity** (shown in the UI as Popularity). Two measures, one log scale each:
+  - HN: `raw = (points + 2*comments) / ageH`, `ageH = max(ageHours, 1)`; `velocity = min(1, log10(1 + raw) / log10(1 + 100))` (a rate of 100 per hour saturates).
+  - GitHub: `raw = stars` (total stars) for repos, 0 for releases; `velocity = min(1, log10(1 + stars) / log10(1 + 20000))`.
   - others: 0
-  - `velocity = min(1, log10(1 + raw) / log10(1 + 100))` (a raw rate of 100 per hour saturates).
+  - Changed 29 Nov 2026 (formula 1.1.0, pre-submission QA): GitHub used to share the HN per-hour saturation (cap 100), so any repo with 100+ stars scored the full 0.20 and the top of the live brief was a GitHub list. Total stars now differentiate trending repos.
 - Breakdown stores `value`, `weight`, `contribution = value*weight` per factor. `score` = sum of contributions rounded to 4 dp.
 - **Window**: before scoring, items older than `windowHours` (48) or dated more than 1 h in the future are dropped (`rankItems`).
 - **Per-feed weight**: an RSS item uses the `weight` of the subscription whose `name` equals the item's source; a merged item uses the highest weight among its sources.
-- **Velocity rate**: `max((points + 2*comments)/ageH, stars/ageH)`.
+- **Popularity measure**: HN signals per hour, or GitHub total stars, whichever branch applies; items with no signals score 0.
 - **Interest**: keywords match whole words, case-insensitively (Unicode letters and digits as word characters).
 - **Order**: score desc, publishedAt desc, canonicalUrl asc (code-unit comparison). Rank is 1-based. Top 5 = first 5.
 - No randomness, no network, `now` = `generatedAt` passed in.

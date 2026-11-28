@@ -36,7 +36,7 @@ function partFor(f: ScoreFactor, item: ReasonItem, matched: string[]): string | 
 }
 
 /**
- * Human-readable reason from the stored breakdown: the 3 factors that contribute most, rendered with fixed templates in the order recency, interest, velocity, source.
+ * Human-readable reason from the stored breakdown: the 3 factors that contribute most, rendered with fixed templates in the order recency, interest, popularity, source.
  * Pure: depends only on the item, its breakdown and matched interests.
  * Example: "Published 2h ago, matches your interest in rust, 180 HN comments".
  */

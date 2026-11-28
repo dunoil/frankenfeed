@@ -38,7 +38,7 @@ describe('profile loader', () => {
 describe('scoring config', () => {
   it('matches the fixed spec formula', () => {
     const c = loadScoringConfig('src/server/scoring/scoring.config.json');
-    expect(c.formulaVersion).toBe('1.0.0');
+    expect(c.formulaVersion).toBe('1.1.0');
     expect(c.weights).toEqual({ recency: 0.35, sourceWeight: 0.15, interest: 0.3, velocity: 0.2 });
     expect(c.recencyHalfLifeHours).toBe(12);
     expect(c.defaultSourceWeights).toEqual({ rss: 0.7, github: 0.8, youtube: 0.6, hn: 0.7 });

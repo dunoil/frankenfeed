@@ -23,12 +23,28 @@ describe('factor functions', () => {
     expect(recencyValue(24, 12)).toBe(0.25);
   });
 
-  it('velocity saturates at 100 signals/hour and is 0 without signals', () => {
-    expect(velocityValue(0, cfg)).toBe(0);
-    expect(velocityValue(100, cfg)).toBe(1);
-    expect(velocityValue(10_000, cfg)).toBe(1);
-    expect(velocityValue(9, cfg)).toBeGreaterThan(0.4);
-    expect(velocityValue(9, cfg)).toBeLessThan(0.6);
+  it('popularity saturates per source: HN on signals/hour, GitHub on total stars', () => {
+    expect(velocityValue({ rate: 0, detail: '', kind: 'none', stars: 0 }, cfg)).toBe(0);
+    expect(velocityValue({ rate: 100, detail: '', kind: 'hn', stars: 0 }, cfg)).toBe(1);
+    expect(velocityValue({ rate: 10_000, detail: '', kind: 'hn', stars: 0 }, cfg)).toBe(1);
+    expect(velocityValue({ rate: 9, detail: '', kind: 'hn', stars: 0 }, cfg)).toBeGreaterThan(0.4);
+    expect(velocityValue({ rate: 9, detail: '', kind: 'hn', stars: 0 }, cfg)).toBeLessThan(0.6);
+    expect(velocityValue({ rate: 0, detail: '', kind: 'github', stars: 20000 }, cfg)).toBe(1);
+    expect(velocityValue({ rate: 0, detail: '', kind: 'github', stars: 0 }, cfg)).toBe(0);
+  });
+
+  it('GitHub popularity differentiates star counts instead of saturating at 100 stars', () => {
+    const at = (stars: number) =>
+      scoreItem(mk({ title: 'Repo', sourceType: 'github', publishedAt: hoursAgo(0.5), signals: { stars } }), profile, cfg, NOW).breakdown.find(
+        (f) => f.name === 'velocity',
+      )!;
+    const low = at(150);
+    const high = at(11000);
+    expect(low.value).toBeGreaterThan(0);
+    expect(low.value).toBeLessThan(high.value);
+    expect(high.value).toBeLessThan(1);
+    expect(high.raw).toBe(11000);
+    expect(low.detail).toBe('150 total stars, age 0.5h');
   });
 
   it('matches keywords as whole words, case-insensitively', () => {

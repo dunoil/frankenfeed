@@ -35,7 +35,7 @@ describe('buildBrief', () => {
     ]));
     expect(b.date).toBe('2026-11-28');
     expect(b.generatedAt).toBe('2026-11-28T12:00:00.000Z');
-    expect(b.formulaVersion).toBe('1.0.0');
+    expect(b.formulaVersion).toBe('1.1.0');
     expect(b.stale).toBe(false);
     expect(b.items).toHaveLength(2); // deduped
     expect(b.items[0]!.sources).toHaveLength(2);

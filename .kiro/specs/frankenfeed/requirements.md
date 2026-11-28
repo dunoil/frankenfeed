@@ -55,7 +55,7 @@ FrankenFeed builds one ranked daily brief from four free public sources (RSS/Ato
 4. IF all sources fail and a previous Brief exists, THEN THE System SHALL serve the previous Brief marked `stale`.
 
 ### R8. Deterministic ranking
-1. THE System SHALL compute each Item's score with the fixed formula in design.md, using recency, source weight, interest match and discussion velocity.
+1. THE System SHALL compute each Item's score with the fixed formula in design.md, using recency, source weight, interest match and popularity.
 2. WHEN given identical Items, Profile, weights and `now`, THE System SHALL produce identical scores and order.
 3. THE System SHALL order Items by score desc, then publishedAt desc, then canonicalUrl asc.
 4. THE System SHALL NOT use randomness, network calls, or ML/LLM models in scoring.

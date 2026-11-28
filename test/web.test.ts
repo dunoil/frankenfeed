@@ -9,7 +9,7 @@ const item = (o: Partial<ScoredItem> = {}): ScoredItem => ({
   breakdown: [
     { name: 'recency', raw: 2, value: 0.8909, weight: 0.35, contribution: 0.311815, detail: 'age 2h, half-life 12h' },
     { name: 'interest', raw: 0, value: 0, weight: 0.3, contribution: 0, detail: 'no interest matched' },
-    { name: 'velocity', raw: 0, value: 0, weight: 0.2, contribution: 0, detail: '0 signals/hour' },
+    { name: 'velocity', raw: 0, value: 0, weight: 0.2, contribution: 0, detail: 'no popularity signals' },
     { name: 'sourceWeight', raw: 0.7, value: 0.7, weight: 0.15, contribution: 0.105, detail: 'weight 0.7' },
   ],
   ...o,

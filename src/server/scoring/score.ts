@@ -3,15 +3,26 @@ import type { ScoringConfig } from '../config.ts';
 import { buildReason } from './reason.ts';
 
 /**
- * Scoring formula (version in scoring.config.json, currently 1.0.0). Every function here is pure:
+ * Scoring formula (version in scoring.config.json, currently 1.1.0). Every function here is pure:
  * no clock, no randomness, no I/O. `now` is always passed in.
  *
  *   score = round4( wR*recency + wS*sourceWeight + wI*interest + wV*velocity )
  *   recency      = 0.5 ^ (ageHours / halfLifeHours)
  *   sourceWeight = highest weight among the item's sources, in [0,1]
  *   interest     = min(1, sum(keywordWeight * (1 if in title, else summaryMatchFactor if in summary)) / saturation)
- *   velocity     = min(1, log10(1 + rate) / log10(1 + saturationRatePerHour))
- *                  rate = max( (points + hnCommentWeight*comments)/ageH, stars/ageH ), ageH = max(ageHours, 1)
+ *   velocity     = Popularity, the factor shown in the UI. Two measures, one
+ *                  log scale each, so the factor still discriminates instead
+ *                  of saturating at 1.0 for every trending item:
+ *                  HN:     min(1, log10(1 + rate) / log10(1 + saturationRatePerHour)),
+ *                          rate = (points + hnCommentWeight*comments) / ageH
+ *                  GitHub: min(1, log10(1 + stars) / log10(1 + githubSaturationStars)),
+ *                          stars = total stars (a young repo's stars/hour
+ *                          equals its star count, so a per-hour rate cannot
+ *                          tell trending repos apart)
+ *                  ageH = max(ageHours, 1); others: 0
+ * Changed 29 Nov 2026 (formula 1.1.0, pre-submission QA): GitHub used to
+ * share the HN per-hour saturation (cap 100), so any repo with 100+ stars
+ * scored the full 0.20 and the top of the live brief was a GitHub list.
  */
 
 export const FACTOR_ORDER: FactorName[] = ['recency', 'interest', 'velocity', 'sourceWeight'];
@@ -68,26 +79,48 @@ export function interestMatch(item: Item, profile: Profile, cfg: ScoringConfig):
 }
 
 /**
- * Discussion-velocity rate and the honest detail string for it. The rate is
- * max(HN signals/hour, GitHub stars/hour) with the age floored at 1h, so for a
- * young GitHub item the rate equals the raw star count. The detail therefore
- * names the raw signal and the age instead of presenting that count as a
- * per-hour discussion rate: "11067 signals/hour" reads as fabricated, while
- * "11067 total stars, age 0.36h" states what the number actually is.
+ * Popularity measure and the honest detail string for it. HN uses signals
+ * per hour of age; GitHub uses total stars, because for a young repo the
+ * per-hour rate equals the raw star count, which cannot tell trending repos
+ * apart. The detail therefore names the raw signal and the age instead of
+ * presenting a count as a per-hour discussion rate: "11067 signals/hour"
+ * reads as fabricated, while "11067 total stars, age 0.36h" states what the
+ * number actually is.
  */
-export function velocityRate(item: Item, age: number, cfg: ScoringConfig): { rate: number; detail: string } {
+export type VelocityKind = 'hn' | 'github' | 'none';
+
+export interface VelocityInfo {
+  /** HN signals per hour, or GitHub stars per hour (age floored at 1h). Kept for the breakdown `raw` of HN items. */
+  rate: number;
+  detail: string;
+  kind: VelocityKind;
+  /** Total GitHub stars (0 unless kind is 'github'). */
+  stars: number;
+}
+
+export function velocityRate(item: Item, age: number, cfg: ScoringConfig): VelocityInfo {
   const ageH = Math.max(age, 1);
   const s = item.signals;
   const hn = ((s.points ?? 0) + cfg.velocity.hnCommentWeight * (s.comments ?? 0)) / ageH;
   const gh = (s.stars ?? 0) / ageH;
-  if (hn >= gh) {
-    return { rate: hn, detail: `${s.points ?? 0} points, ${s.comments ?? 0} comments, age ${round4(age)}h` };
+  if (hn >= gh && hn > 0) {
+    return { rate: hn, detail: `${s.points ?? 0} points, ${s.comments ?? 0} comments, age ${round4(age)}h`, kind: 'hn', stars: 0 };
   }
-  return { rate: gh, detail: `${s.stars ?? 0} total stars, age ${round4(age)}h` };
+  if (gh > 0) {
+    return { rate: gh, detail: `${s.stars ?? 0} total stars, age ${round4(age)}h`, kind: 'github', stars: s.stars ?? 0 };
+  }
+  return { rate: 0, detail: 'no popularity signals', kind: 'none', stars: 0 };
 }
 
-export function velocityValue(rate: number, cfg: ScoringConfig): number {
-  return clamp01(Math.log10(1 + rate) / Math.log10(1 + cfg.velocity.saturationRatePerHour));
+/**
+ * Popularity value in [0,1] from a VelocityInfo. HN saturates on its
+ * per-hour rate (cap 100); GitHub saturates on total stars (cap 20000), so
+ * a 150-star repo and an 11000-star repo no longer score the same.
+ */
+export function velocityValue(info: VelocityInfo, cfg: ScoringConfig): number {
+  if (info.kind === 'github') return clamp01(Math.log10(1 + info.stars) / Math.log10(1 + cfg.velocity.githubSaturationStars));
+  if (info.kind === 'hn') return clamp01(Math.log10(1 + info.rate) / Math.log10(1 + cfg.velocity.saturationRatePerHour));
+  return 0;
 }
 
 export interface ScoreResult {
@@ -100,12 +133,11 @@ export function scoreItem(item: Item, profile: Profile, cfg: ScoringConfig, now:
   const age = ageHours(item, now);
   const match = interestMatch(item, profile, cfg);
   const vel = velocityRate(item, age, cfg);
-  const rate = vel.rate;
   const sw = itemSourceWeight(item, profile, cfg);
   const raws: Record<FactorName, { raw: number; value: number; detail: string }> = {
     recency: { raw: age, value: recencyValue(age, cfg.recencyHalfLifeHours), detail: `age ${round4(age)}h, half-life ${cfg.recencyHalfLifeHours}h` },
     interest: { raw: match.raw, value: clamp01(match.raw / cfg.interest.saturation), detail: match.matched.length ? `matched: ${match.matched.join(', ')}` : 'no interest matched' },
-    velocity: { raw: rate, value: velocityValue(rate, cfg), detail: vel.detail },
+    velocity: { raw: vel.kind === 'github' ? vel.stars : vel.rate, value: velocityValue(vel, cfg), detail: vel.detail },
     sourceWeight: { raw: sw, value: sw, detail: `weight ${sw}` },
   };
   const breakdown = FACTOR_ORDER.map((name): ScoreFactor => {

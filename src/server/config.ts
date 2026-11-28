@@ -133,7 +133,7 @@ export interface ScoringConfig {
   windowHours: number;
   defaultSourceWeights: Record<SourceType, number>;
   interest: { saturation: number; summaryMatchFactor: number };
-  velocity: { saturationRatePerHour: number; hnCommentWeight: number };
+  velocity: { saturationRatePerHour: number; hnCommentWeight: number; githubSaturationStars: number };
 }
 
 const pos = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -152,7 +152,7 @@ export function validateScoringConfig(raw: unknown): ScoringConfig {
   if (!isObj(c.defaultSourceWeights) || !SOURCE_TYPES.every((t) => unit((c.defaultSourceWeights as any)[t])))
     throw new Error('defaultSourceWeights must define every source type in [0,1]');
   if (!isObj(c.interest) || !pos(c.interest.saturation) || !unit(c.interest.summaryMatchFactor)) throw new Error('invalid interest settings');
-  if (!isObj(c.velocity) || !pos(c.velocity.saturationRatePerHour) || !pos(c.velocity.hnCommentWeight)) throw new Error('invalid velocity settings');
+  if (!isObj(c.velocity) || !pos(c.velocity.saturationRatePerHour) || !pos(c.velocity.hnCommentWeight) || !pos(c.velocity.githubSaturationStars)) throw new Error('invalid velocity settings');
   return c as unknown as ScoringConfig;
 }
 

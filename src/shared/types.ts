@@ -41,7 +41,7 @@ export type FactorName = 'recency' | 'sourceWeight' | 'interest' | 'velocity';
 
 export interface ScoreFactor {
   name: FactorName;
-  /** Underlying measure: recency = age in hours, interest = weighted keyword matches, velocity = signal rate per hour, sourceWeight = the weight itself. */
+  /** Underlying measure: recency = age in hours, interest = weighted keyword matches, velocity (shown as Popularity) = HN signals per hour, or total GitHub stars, sourceWeight = the weight itself. */
   raw: number;
   /** Factor value in [0,1]. */
   value: number;
