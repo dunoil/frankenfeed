@@ -66,6 +66,14 @@ describe('transcript retrieval method (watch page -> captionTracks -> json3)', (
     expect(http.calls.map((c) => c.url)).toEqual([WATCH('aaaaaaaaa01'), CAPTION_EN]);
   });
 
+  it('sends the public consent cookie on the watch-page request only', async () => {
+    const http = fakeHttp({ [WATCH('aaaaaaaaa01')]: fixture('yt-watch.html'), [CAPTION_EN]: fixture('yt-transcript.json3') });
+    await fetchTranscript('aaaaaaaaa01', http);
+    expect(http.calls[0]!.url).toBe(WATCH('aaaaaaaaa01'));
+    expect(http.calls[0]!.opts!.headers!.cookie).toBe('CONSENT=YES+1');
+    expect(http.calls[1]!.opts?.headers?.cookie).toBeUndefined();
+  });
+
   it('reports why a transcript is unavailable', async () => {
     const nocap = fakeHttp({ [WATCH('aaaaaaaaa02')]: fixture('yt-watch-nocaptions.html') });
     expect(await reason(fetchTranscript('aaaaaaaaa02', nocap))).toBe('no_captions');

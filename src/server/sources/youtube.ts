@@ -12,6 +12,8 @@
  *   4. GET that track's baseUrl with fmt=json3 (the URL is only used if it is https on *.youtube.com).
  *   5. Join the caption segments into plain text, then summarize extractively (<= 400 chars).
  *
+ * The watch-page request sends the public cookie `CONSENT=YES+1`; without it YouTube redirects to a consent page.
+ *
  * Known limits: YouTube may answer from datacenter IPs with a consent page, a 429, or an empty 200
  * body. Every such case is treated as "transcript unavailable": the item keeps the video description
  * as its summary and `signals.transcript = false`, and after a rate limit (or two empty answers)
@@ -138,7 +140,9 @@ export async function fetchTranscript(videoId: string, http: Http): Promise<Tran
   const page = await http(`https://www.youtube.com/watch?v=${videoId}&hl=en`, {
     retries: 1,
     maxBytes: 8_000_000,
-    headers: { 'accept-language': 'en-US,en;q=0.9', accept: 'text/html' },
+    // CONSENT=YES+1 is YouTube's public "consent given" cookie. Without it the watch page redirects to a
+    // consent page and no caption tracks are found (verified on the owner's machine). It is not a credential.
+    headers: { 'accept-language': 'en-US,en;q=0.9', accept: 'text/html', cookie: 'CONSENT=YES+1' },
   });
   const player = extractPlayerResponse(page.text);
   if (!player) throw new TranscriptError('no_player', 'No player response on watch page (consent page or layout change)');
