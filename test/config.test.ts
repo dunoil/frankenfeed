@@ -6,7 +6,9 @@ describe('profile loader', () => {
     const { profile, warnings } = loadProfile('config/subscriptions.example.json');
     expect(warnings).toEqual([]);
     expect(profile.rss.length).toBeGreaterThan(0);
-    expect(profile.youtube).toHaveLength(2);
+    expect(profile.youtube).toHaveLength(5);
+    expect(profile.youtube.map((y) => y.channelId)).toContain('UC29ju8bIPH5as8OGnQzwJyA');
+    expect(profile.rss.map((r) => r.name)).toContain('Cloudflare Blog');
     expect(profile.github.repos).toContain('nodejs/node');
     expect(profile.hn).toEqual({ enabled: true, limit: 60 });
   });
