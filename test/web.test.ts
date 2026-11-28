@@ -55,7 +55,7 @@ describe('view helpers', () => {
   it('builds breakdown rows with formatted numbers', () => {
     const rows = breakdownRows(item());
     expect(rows[0]).toEqual({ factor: 'Recency', detail: 'age 2h, half-life 12h', value: '0.891', weight: '0.35', points: '0.312' });
-    expect(rows.map((r) => r.factor)).toEqual(['Recency', 'Interest match', 'Discussion velocity', 'Source weight']);
+    expect(rows.map((r) => r.factor)).toEqual(['Recency', 'Interest match', 'Popularity', 'Source weight']);
   });
 
   it('shows stale, empty, failed and degraded banners', () => {
@@ -213,5 +213,19 @@ describe('rendering', () => {
     expect(st.textContent).toContain('GitHub: degraded, 0 items');
     expect(st.textContent).toContain('rate limit <b>hit</b>');
     expect(st.textContent).toContain('1.0.0');
+  });
+
+  it('states the dedupe when fetched items exceed the ranked list', async () => {
+    const { renderStatuses } = await import('../src/web/render.ts');
+    const b = brief({ statuses: [
+      { sourceType: 'rss', state: 'ok', itemCount: 3, errors: [] },
+      { sourceType: 'github', state: 'ok', itemCount: 20, errors: [] },
+      { sourceType: 'youtube', state: 'ok', itemCount: 1, errors: [] },
+      { sourceType: 'hn', state: 'ok', itemCount: 60, errors: [] },
+    ] });
+    const st = renderStatuses(b) as unknown as FakeNode;
+    expect(st.textContent).toContain('84 items fetched; 1 after removing duplicates.');
+    const noDup = renderStatuses(brief()) as unknown as FakeNode;
+    expect(noDup.textContent).not.toContain('after removing duplicates');
   });
 });

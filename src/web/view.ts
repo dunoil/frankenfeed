@@ -70,7 +70,7 @@ export function statusLine(s: SourceStatus): string {
   return `${SOURCE_LABEL[s.sourceType]}: ${s.state}, ${n}`;
 }
 
-const FACTOR_LABEL: Record<ScoreFactor['name'], string> = { recency: 'Recency', interest: 'Interest match', velocity: 'Discussion velocity', sourceWeight: 'Source weight' };
+const FACTOR_LABEL: Record<ScoreFactor['name'], string> = { recency: 'Recency', interest: 'Interest match', velocity: 'Popularity', sourceWeight: 'Source weight' };
 
 export interface BreakdownRow {
   factor: string;

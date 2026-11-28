@@ -90,5 +90,13 @@ export function renderStatuses(brief: Brief): HTMLElement {
     if (s.errors.length) li.append(el('ul', { class: 'errors' }, ...s.errors.map((e) => el('li', {}, e))));
     list.append(li);
   }
-  return el('section', { 'aria-labelledby': 'src-h' }, el('h2', { id: 'src-h' }, 'Sources'), list, el('p', { class: 'fine' }, `Ranking formula ${brief.formulaVersion}. Same inputs always give the same order.`));
+  const section = el('section', { 'aria-labelledby': 'src-h' }, el('h2', { id: 'src-h' }, 'Sources'), list, el('p', { class: 'fine' }, `Ranking formula ${brief.formulaVersion}. Same inputs always give the same order.`));
+  // The per-source counts are raw fetched items; the ranked list is after
+  // dedupe, so say so when they differ instead of leaving the arithmetic
+  // unexplained.
+  const fetched = brief.statuses.reduce((n, s) => n + s.itemCount, 0);
+  if (fetched > brief.items.length) {
+    section.append(el('p', { class: 'fine' }, `${fetched} items fetched; ${brief.items.length} after removing duplicates.`));
+  }
+  return section;
 }
