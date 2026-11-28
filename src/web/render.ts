@@ -43,7 +43,12 @@ export function renderItem(item: ScoredItem, now: Date, opts: { summary: boolean
   const card = el(
     'li',
     { class: 'card', id: `item-${item.id}` },
-    el('span', { class: 'rank', 'aria-label': `Rank ${item.rank}` }, `#${item.rank}`),
+    el(
+      'div',
+      { class: 'side' },
+      el('span', { class: 'rank', 'aria-label': `Rank ${item.rank}` }, `#${item.rank}`),
+      el('span', { class: 'score', 'aria-label': `Score ${item.score.toFixed(2)}` }, item.score.toFixed(2)),
+    ),
     el('div', { class: 'body' }, el('h3', { class: 'title' }, title), meta, el('p', { class: 'reason' }, el('strong', {}, 'Why it ranks: '), item.reason)),
   );
   const body = card.querySelector('.body')!;
@@ -92,11 +97,11 @@ export function renderStatuses(brief: Brief): HTMLElement {
   }
   const section = el('section', { 'aria-labelledby': 'src-h' }, el('h2', { id: 'src-h' }, 'Sources'), list, el('p', { class: 'fine' }, `Ranking formula ${brief.formulaVersion}. Same inputs always give the same order.`));
   // The per-source counts are raw fetched items; the ranked list is after
-  // dedupe, so say so when they differ instead of leaving the arithmetic
-  // unexplained.
+  // dedupe AND after the 48-hour window filter in rankItems, so name both
+  // causes instead of leaving the arithmetic unexplained.
   const fetched = brief.statuses.reduce((n, s) => n + s.itemCount, 0);
   if (fetched > brief.items.length) {
-    section.append(el('p', { class: 'fine' }, `${fetched} items fetched; ${brief.items.length} after removing duplicates.`));
+    section.append(el('p', { class: 'fine' }, `${fetched} items fetched; ${brief.items.length} in this brief after removing duplicates and items outside the time window.`));
   }
   return section;
 }

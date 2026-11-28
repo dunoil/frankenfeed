@@ -127,6 +127,8 @@ describe('theme contrast', () => {
         ['fg', 'bg'], ['fg', 'surface'], ['muted', 'bg'], ['muted', 'surface'], ['link', 'bg'], ['link', 'surface'],
         ['accent-fg', 'accent'], ['ok', 'bg'], ['warn', 'bg'], ['bad', 'bg'], ['ok', 'surface'], ['warn', 'surface'], ['bad', 'surface'],
         ['banner-fg', 'banner-bg'], ['badge-fg', 'badge-bg'],
+        ['badge-rss-fg', 'badge-rss-bg'], ['badge-github-fg', 'badge-github-bg'],
+        ['badge-youtube-fg', 'badge-youtube-bg'], ['badge-hn-fg', 'badge-hn-bg'],
       ];
       for (const [f, b] of pairs) {
         expect(t[f]).toBeDefined();
@@ -179,6 +181,7 @@ describe('rendering', () => {
       expect(a.attrs.rel).toBe('noopener noreferrer');
     }
     expect(li.textContent).toContain('#3');
+    expect(li.textContent).toContain('0.50'); // the numeric score sits next to the rank, not only inside the breakdown
     expect(li.textContent).toContain('Why it ranks: Published 2h ago, from S');
     expect(li.textContent).toContain('example.com');
     expect(li.find('table')).toHaveLength(1);
@@ -224,8 +227,8 @@ describe('rendering', () => {
       { sourceType: 'hn', state: 'ok', itemCount: 60, errors: [] },
     ] });
     const st = renderStatuses(b) as unknown as FakeNode;
-    expect(st.textContent).toContain('84 items fetched; 1 after removing duplicates.');
+    expect(st.textContent).toContain('84 items fetched; 1 in this brief after removing duplicates and items outside the time window.');
     const noDup = renderStatuses(brief()) as unknown as FakeNode;
-    expect(noDup.textContent).not.toContain('after removing duplicates');
+    expect(noDup.textContent).not.toContain('after removing duplicates and items outside the time window');
   });
 });

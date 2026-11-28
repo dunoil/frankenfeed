@@ -43,9 +43,11 @@ function announce(message: string): void {
 function render(brief: Brief): void {
   // Ages are as of the brief's generation, not the viewer's clock: the "Why it
   // ranks" reason is baked into the cached brief at generation time, so the
-  // card meta must use the same timestamp or the two ages disagree.
+  // card meta must use the same timestamp or the two ages disagree. The
+  // brief date and generation time are UTC (the server keys the brief by
+  // UTC date and refreshes at 06:00 UTC), so label them as such.
   const now = new Date(brief.generatedAt);
-  $('meta').textContent = `Brief for ${brief.date}, generated ${new Date(brief.generatedAt).toLocaleString()}`;
+  $('meta').textContent = `Brief for ${brief.date}, generated ${new Date(brief.generatedAt).toLocaleString('en-US', { timeZone: 'UTC' })} UTC`;
   $('banners').replaceChildren(...renderBanners(brief));
   $('content').replaceChildren(renderTop(brief, now), renderFullList(brief, now));
   $('sources').replaceChildren(renderStatuses(brief));
