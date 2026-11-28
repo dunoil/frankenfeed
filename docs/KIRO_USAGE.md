@@ -75,7 +75,7 @@ About **22 of 4,000** Kiroween credits, from the per-session usage Kiro Web repo
 The Kiro Web sandbox had no access to the npm registry or the live sources, so Kiro's own sessions ran the tests with fixtures and a small local stand-in for Vitest's API. Everything below was verified **outside Kiro, on the owner's machine, with the real toolchain**:
 
 - `npm test`: 147 tests pass (2 live-smoke tests skipped by default), including the 5 property tests above.
-- `npm run typecheck` and `npm run check:rules`: clean (115 files scanned, 0 findings).
+- `npm run typecheck` and `npm run check:rules`: clean (114 files scanned, 0 findings).
 - `npm run build` works (Vite) and `dist/web/theme-init.js` is copied.
 - The app was opened in a real headless browser (light and dark themes, screenshots viewed) and renders cleanly, including the amber RSS-failed banner and the refresh rate-limit message.
 - Live end-to-end `buildBrief` from the machine: 81 raw items deduped to 67 ranked, deterministic top 5.

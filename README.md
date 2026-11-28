@@ -108,7 +108,7 @@ npm run typecheck
 npm run check:rules  # no secrets, no env files, .kiro/ tracked and not ignored
 ```
 
-More: [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md) (how Kiro was used), [`docs/DEMO_NOTES.md`](docs/DEMO_NOTES.md) (demo video plan), and the spec in [`.kiro/specs/frankenfeed/`](.kiro/specs/frankenfeed/).
+More: [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md) (how Kiro was used), [`docs/DEMO_NOTES.md`](docs/DEMO_NOTES.md) (demo video notes), and the spec in [`.kiro/specs/frankenfeed/`](.kiro/specs/frankenfeed/).
 
 ## Deployment
 
