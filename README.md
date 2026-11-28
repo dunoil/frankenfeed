@@ -116,7 +116,7 @@ More: [`docs/KIRO_USAGE.md`](docs/KIRO_USAGE.md) (how Kiro was used), [`docs/DEM
 
 ## Accounts
 
-- Kiro: Sign in with Google as pasticairterusan@gmail.com, Free plan. Kiro user ID `d-9067c98495.3448c4d8-80f1-703f-b264-6b04db400689`.
+- Kiro: Sign in with Google as pasticairterusan@gmail.com, Free plan.
 - Devpost: dunoil (name Ahmad Riduan, matches KTP for Didit verification, completed 24 Nov 2026).
 - Kiro CLI 3.5.0 on the VM, device-flow sign-in.
 
