@@ -13,7 +13,7 @@ describe('profile loader', () => {
 
   it('skips malformed entries and reports them', () => {
     const { profile, warnings } = validateProfile({
-      rss: [{ url: 'ftp://x.example/feed' }, { url: 'not a url' }, { url: 'https://u:p@x.example/f' }, { url: 'https://ok.example/feed', weight: 3 }, {}],
+      rss: [{ url: 'ftp://x.example/feed' }, { url: 'not a url' }, { url: 'https://u:p@x.example/f' }, { url: 'https://ok.example/feed', weight: 3 }, {}], // scan-ignore: fake credential used to test the scanner
       github: { repos: ['nodejs/node', 'bad repo', 5], topics: ['Rust', 'bad topic!'] },
       youtube: [{ channelId: 'short' }, { channelId: 'UCsBjURrPoezykLs9EqgamOA' }],
       hn: { limit: 500 },

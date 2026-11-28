@@ -25,7 +25,7 @@ describe('private address blocking', () => {
   });
 
   it('rejects unsafe user URLs', async () => {
-    const bad = ['http://localhost/feed', 'http://127.0.0.1/feed', 'http://2130706433/feed', 'http://[::1]/feed', 'http://169.254.169.254/latest/meta-data', 'http://intranet/feed', 'http://printer.local/feed', 'http://svc.internal/x', 'file:///etc/passwd', 'ftp://example.com/x', 'https://user:pw@example.com/feed', 'https://example.com:22/feed'];
+    const bad = ['http://localhost/feed', 'http://127.0.0.1/feed', 'http://2130706433/feed', 'http://[::1]/feed', 'http://169.254.169.254/latest/meta-data', 'http://intranet/feed', 'http://printer.local/feed', 'http://svc.internal/x', 'file:///etc/passwd', 'ftp://example.com/x', 'https://user:pw@example.com/feed', 'https://example.com:22/feed']; // scan-ignore: fake credential used to test the scanner
     for (const u of bad) expect((await catchErr(assertPublicUrl(u, publicResolve))).kind).toBe('blocked');
   });
 
