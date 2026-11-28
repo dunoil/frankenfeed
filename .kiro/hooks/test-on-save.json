@@ -1,0 +1,24 @@
+{
+    "hooks": [
+        {
+            "action": {
+                "command": "npm test -- test/scoring.test.ts test/property.test.ts test/config.test.ts",
+                "type": "command"
+            },
+            "description": "When the agent saves a scoring, source-adapter or config file, run the scoring, property and config tests, so a ranking regression is caught in the same session instead of at the next full run.",
+            "matcher": "src/server/(scoring|sources)/.*\\.ts$|src/server/config\\.ts$|scoring\\.config\\.json$",
+            "name": "Test scoring on save",
+            "trigger": "PostFileSave"
+        },
+        {
+            "action": {
+                "command": "npm test && npm run typecheck && npm run check:rules",
+                "type": "command"
+            },
+            "description": "After a spec task finishes, run the full suite, the typecheck and the repo rules check, so no task is ticked with a red suite behind it.",
+            "name": "Full check after each spec task",
+            "trigger": "PostTaskExec"
+        }
+    ],
+    "version": "v1"
+}

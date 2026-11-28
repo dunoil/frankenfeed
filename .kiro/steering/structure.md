@@ -3,11 +3,15 @@
 ## Where things live
 - `.kiro/specs/frankenfeed/`: `requirements.md`, `design.md`, `tasks.md`.
 - `.kiro/steering/`: `product.md`, `tech.md`, `structure.md`.
+- `.kiro/hooks/`: agent hook definitions (v1 JSON). `test-on-save.json` runs the scoring and property tests when scoring, adapter or config files change, and the full suite plus typecheck plus rules check after each spec task.
+- `.kiro/settings/mcp.json`: MCP server config. One server, `fetch` (`@wordbricks/fetch-mcp` 1.3.0 via npx), so a Kiro agent can fetch a live source page while debugging an adapter. The official `@modelcontextprotocol/server-fetch` package is no longer on the npm registry (404 on 29 Nov 2026), so the config uses this verified replacement; the server answered an MCP initialize handshake on this machine.
 - `.kiro/` must stay committed and never be gitignored (contest rule).
 
 ## Planned repo layout
 ```
-.kiro/                  specs, steering, hooks
+.kiro/                  specs, steering, hooks, settings
+  hooks/                 test-on-save.json (v1 hook definitions)
+  settings/              mcp.json (fetch MCP server)
 src/
   server/
     sources/            rss.ts, github.ts, youtube.ts, hackernews.ts (one adapter each)

@@ -1,0 +1,12 @@
+{
+    "mcpServers": {
+        "fetch": {
+            "args": [
+                "-y",
+                "@wordbricks/fetch-mcp"
+            ],
+            "command": "npx",
+            "env": {}
+        }
+    }
+}
