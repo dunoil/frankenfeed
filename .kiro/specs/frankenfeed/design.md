@@ -1,0 +1,143 @@
+# Design: FrankenFeed
+
+## 1. Architecture
+```
+Profile (config/subscriptions.json)
+        |
+ [Source adapters, isolated, parallel]
+  rss | github | youtube | hackernews
+        |  RawEntry[] + SourceStatus
+ [normalize + canonicalize + dedupe]
+        |  Item[]
+ [score(item, profile, weights, now)]  <- pure
+        |  ScoredItem[] (breakdown + reason)
+ [rank + top5 + cache write (data/brief-YYYY-MM-DD.json)]
+        |
+ HTTP/handlers: GET /api/brief, POST /api/refresh
+        |
+ SPA (src/web)
+```
+- Node service in TypeScript. Handlers are plain functions `(req) => Response`, wrapped by a small HTTP server and usable as serverless handlers.
+- `buildBrief(profile, now, deps)` orchestrates. `deps` injects `fetch` and clock for tests and determinism.
+- Scheduled daily refresh calls `buildBrief`. The server also builds lazily when no brief for today exists.
+
+## 2. Source adapters
+```ts
+interface SourceAdapter {
+  type: SourceType;
+  fetch(profile: Profile, ctx: {now: Date; fetch: typeof fetch}): Promise<{items: RawItem[]; status: SourceStatus}>;
+}
+```
+| Source | Endpoint (unauthenticated) | Signals |
+|---|---|---|
+| rss | user feed URLs, RSS 2.0/Atom parse | none (freshness only) |
+| github | `https://github.com/{o}/{r}/releases.atom`; `https://api.github.com/search/repositories?q=topic:X+pushed:>date&sort=stars` | stars |
+| youtube | `https://www.youtube.com/feeds/videos.xml?channel_id=ID`; public captions via timedtext/transcript page | transcriptAvailable |
+| hackernews | `https://hacker-news.firebaseio.com/v0/topstories.json`, `/item/{id}.json` | points, comments |
+
+All requests go through `http.ts`: timeout 10 s, 2 retries with backoff, generic UA, honor `Retry-After`. Per-feed failures are recorded and do not stop sibling feeds. YouTube summary: pick up to 3 highest-scoring sentences by term frequency (deterministic, ties by position), truncated to 400 chars.
+
+## 3. Data model
+```ts
+type SourceType = 'rss' | 'github' | 'youtube' | 'hn';
+
+interface Item {
+  id: string;              // sha1(canonicalUrl), hex first 16
+  title: string;
+  source: string;          // display name, e.g. "Hacker News", feed title
+  sourceType: SourceType;
+  sources: {sourceType: SourceType; source: string; url: string}[]; // after merge
+  url: string;
+  canonicalUrl: string;
+  publishedAt: string;     // ISO 8601 UTC
+  author?: string;         // author or channel
+  summary: string;
+  signals: {points?: number; comments?: number; stars?: number; transcript?: boolean; discussionUrl?: string};
+}
+
+interface ScoreFactor { name: 'recency'|'sourceWeight'|'interest'|'velocity'; value: number; weight: number; contribution: number; detail: string; }
+interface ScoredItem extends Item {
+  rank: number;
+  score: number;           // sum of contributions, rounded to 4 dp
+  breakdown: ScoreFactor[];
+  reason: string;
+  matchedInterests: string[];
+}
+
+interface SourceStatus { sourceType: SourceType; state: 'ok'|'degraded'|'failed'; itemCount: number; errors: string[]; }
+
+interface Brief {
+  date: string;            // YYYY-MM-DD UTC
+  generatedAt: string;
+  formulaVersion: string;
+  stale: boolean;
+  statuses: SourceStatus[];
+  top: string[];           // ids of top 5
+  items: ScoredItem[];     // full ranked list
+}
+
+interface Profile {
+  rss: {url: string; name?: string; weight?: number}[];
+  github: {repos: string[]; topics: string[]};
+  youtube: {channelId: string; name?: string}[];
+  hn: {enabled: boolean; limit: number};
+  interests: {keyword: string; weight?: number}[];
+  sourceWeights?: Partial<Record<SourceType, number>>;
+}
+```
+`config/subscriptions.example.json` contains example public subscriptions only. Cache files: `data/brief-YYYY-MM-DD.json`, written to a temp file then renamed (atomic).
+
+## 4. Normalization and dedupe
+- canonicalUrl: lowercase scheme/host, strip `www.`, fragment, default ports, trailing slash, tracking params (`utm_*`, `ref`, `fbclid`, `gclid`, `mc_*`), sort query params. HN items with an external URL use that URL and keep `discussionUrl`; Ask HN items use the HN item URL.
+- Dedupe by canonicalUrl. Merge: earliest `publishedAt`, max of numeric signals, concatenated `sources`, longest non-empty summary, title from the highest sourceWeight source.
+
+## 5. Ranking design
+Pure function, formula version `1.0.0`. All factor values are in [0,1].
+
+```
+score = round4( wR*recency + wS*sourceWeight + wI*interest + wV*velocity )
+default weights: wR=0.35, wS=0.15, wI=0.30, wV=0.20  (sum 1.0, in scoring.config.json)
+```
+- **recency** = `0.5 ^ (ageHours / halfLife)`, halfLife = 12 h, `ageHours = max(0, (now - publishedAt)/3600000)`. Items older than the window are dropped before scoring.
+- **sourceWeight** = per-feed weight, else per-type default, clamped to [0,1]. Defaults: rss 0.7, github 0.8, youtube 0.6, hn 0.7. Profile can override.
+- **interest** = `min(1, sum(weight_k for matched keywords) / 2)`. Keyword match is case-insensitive whole-word in title + summary (title matches count fully, summary-only matches count 0.5). Keyword weight default 1.
+- **velocity** (discussion velocity), per hour of age, `ageH = max(ageHours, 1)`:
+  - HN: `raw = (points + 2*comments) / ageH`
+  - GitHub: `raw = stars / ageH` for repos, 0 for releases
+  - others: 0
+  - `velocity = min(1, log10(1 + raw) / log10(1 + 100))` (a raw rate of 100 per hour saturates).
+- Breakdown stores `value`, `weight`, `contribution = value*weight` per factor. `score` = sum of contributions rounded to 4 dp.
+- **Order**: score desc, publishedAt desc, canonicalUrl asc (code-unit comparison). Rank is 1-based. Top 5 = first 5.
+- No randomness, no network, `now` = `generatedAt` passed in.
+
+### Reason generation (pure)
+1. Take factors with contribution > 0, sort by contribution desc (ties by fixed order: recency, interest, velocity, sourceWeight), keep the top 3.
+2. Render each with a fixed template from its detail:
+   - recency: `Published {n}h ago` (`{n}m` under 1 h, `{n}d` over 48 h)
+   - interest: `matches your interest in {k1, k2}`
+   - velocity: `{comments} HN comments` / `{points} HN points` / `{stars} stars`
+   - sourceWeight: `from {source}`
+3. Join with ", ", capitalize the first letter. Example: "Published 2h ago, matches your interest in rust, 180 HN comments".
+4. Fallback when fewer than two parts: always append `from {source}`.
+
+## 6. Interfaces
+- `GET /api/brief` returns `Brief` (today's cached, or builds it). `?date=YYYY-MM-DD` returns a cached past brief or 404.
+- `POST /api/refresh` rebuilds the Brief, rate limited to one per 10 minutes (429 with `Retry-After`).
+- Scheduled handler `daily()` calls `buildBrief`.
+- No auth, no keys. CORS limited to same origin.
+
+## 7. Frontend
+- Single page: header (date, theme toggle, refresh), "Top 5 in 60 seconds" cards, "Full ranked list", source status footer.
+- Item card: rank, title linking to the original (`rel="noopener noreferrer"`, new tab), source badge, reason line, "Why?" expander with the breakdown table.
+- Theme via CSS variables with `data-theme`, defaulting to `prefers-color-scheme`, saved in `localStorage`.
+- Render text via `textContent`, never `innerHTML`, since feed content is untrusted.
+- Stale/failed/empty banners per R7 and R10.8.
+
+## 8. Error handling
+Adapters never throw to the orchestrator; they return statuses. Orchestrator uses `Promise.allSettled`. Total failure keeps the previous cached Brief and marks `stale`.
+
+## 9. Testing
+Vitest unit tests with fixtures: canonicalization, dedupe merge, scoring determinism (same inputs give identical output, shuffled input gives identical order), tie-breaking, reason templates, adapter parsing and failure isolation. No live network in tests.
+
+## 10. Security and privacy
+No secrets anywhere. Escape or `textContent` all feed text. Only fetch http(s) URLs the user subscribed to or known public endpoints, and block private/loopback IP targets for user-supplied feed URLs.
