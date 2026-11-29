@@ -98,7 +98,7 @@ Recency halves every 12 hours. Interest counts your keywords in the title (full)
 - The cache is a folder of JSON files. On a host with an ephemeral disk, the brief is rebuilt after a restart.
 - The deployed demo runs the example profile above; clone the repo and edit `config/subscriptions.json` to use your own list. The full ranked list is a compact index (title plus reason); the top 5 cards carry the summaries.
 - The deployed host is Render's free tier: the instance sleeps after about 15 minutes idle, so the first request after idle takes longer, and the in-process 06:00 UTC daily refresh is missed while it sleeps. The brief rebuilds on the first request after a restart or wake.
-- The demo video was recorded 28 Nov 2026; scores in it change as the live brief refreshes.
+- Demo video: https://www.youtube.com/watch?v=rLEu8jLVZRs (recorded 28 Nov 2026, 85.80 s; scores in it change as the live brief refreshes).
 
 ## Development
 
@@ -126,4 +126,4 @@ The live app runs on Render (free tier, Singapore, Node 24), auto-deployed from 
 
 - 28 Nov 2026: credits redeemed and verified (4,000 available). Spec written; tasks 1 to 10 implemented and documented.
 - 28 Nov 2026 23:42 WITA: deployed to Render (free tier, Singapore) at https://frankenfeed.onrender.com.
-- 29 Nov 2026: pre-submission hardening (formula 1.1.0, hooks, MCP config, property tests, live smoke test). Demo video ready (85.80 s, judged 90/100); YouTube upload and Devpost submission pending owner approval.
+- 29 Nov 2026: pre-submission hardening (formula 1.1.0, hooks, MCP config, property tests, live smoke test). Demo video ready (85.80 s, judged 90/100); uploaded to public YouTube 29 Nov 2026: https://www.youtube.com/watch?v=rLEu8jLVZRs. Devpost submission pending owner approval.

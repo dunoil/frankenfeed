@@ -1,6 +1,6 @@
 # Devpost submission draft: FrankenFeed (Kiroween 2026)
 
-Status: DRAFT. Do NOT submit until the owner approves. The demo video is NOT uploaded to YouTube yet, and this draft has not been pasted into Devpost.
+Status: DRAFT, ready to paste. Do NOT submit until the owner approves. Demo video uploaded to public YouTube 29 Nov 2026: https://www.youtube.com/watch?v=rLEu8jLVZRs. This draft has not been pasted into Devpost yet.
 Submission deadline: 4 Dec 2026 14:00 PT = 5 Dec 2026 06:00 WITA. Submitting early is safe; Devpost drafts can be updated until the deadline.
 
 ## Title
@@ -33,7 +33,7 @@ Known limits, stated plainly: YouTube transcripts are blocked from some networks
 
 - Live app: https://frankenfeed.onrender.com
 - Repository: https://github.com/dunoil/frankenfeed
-- Demo video (YouTube): PLACEHOLDER, fill after the owner approves the upload. The file is `demo/frankenfeed-demo.mp4` in the repo: 85.80 s, 1920x1080, -14.93 LUFS, true peak -1.19 dB. It must be uploaded as Public, under 3 minutes.
+- Demo video (YouTube): https://www.youtube.com/watch?v=rLEu8jLVZRs (Public, uploaded 29 Nov 2026; file `demo/frankenfeed-demo.mp4` in the repo: 85.80 s, 1920x1080, -14.93 LUFS, true peak -1.19 dB).
 
 ## How Kiro was used (paste into the Devpost Kiro write-up field, or link `docs/KIRO_USAGE.md`)
 
@@ -64,13 +64,13 @@ Honest note: the scoring formula change (1.0.0 to 1.1.0, GitHub popularity from 
 3. Public GitHub repository with a license file GitHub detects. DONE. Public, MIT License, GitHub API confirms `license.key mit`; LICENSE file at the repo root.
 4. `/.kiro` directory at the repo root, committed, NOT gitignored. DONE. Contains `specs/frankenfeed/` (requirements, design, tasks), `steering/` (product, tech, structure), `hooks/test-on-save.json`, `settings/mcp.json`. No `agents/` directory: no custom agents were created. Verified not gitignored; `npm run check:rules` enforces it (114 files scanned, 0 findings).
 5. Text description explaining the features and functionality. DONE. Above.
-6. Demo video under 3 minutes, public on YouTube. PENDING OWNER. File ready: 85.80 s, judged READY 90/100 in round 5 (rebuild 6 changed zoom on two segments only and was re-verified by the builder). NOT uploaded yet.
+6. Demo video under 3 minutes, public on YouTube. DONE. https://www.youtube.com/watch?v=rLEu8jLVZRs (85.80 s, uploaded 29 Nov 2026, judged READY 90/100 in round 5; rebuild 6 changed zoom on two segments only and was re-verified by the builder).
 7. Write-up on how Kiro was used. DONE. `docs/KIRO_USAGE.md`, summarized above.
 8. Category-specific extras. NOT APPLICABLE. Frankenstein has no separate-folder requirement. Bonus prizes (blog post, social post) are optional and NOT done; see gaps below.
 
 ## Gaps and what still needs the owner
 
-1. Upload the demo video to public YouTube, then paste the URL into the placeholder above and into the README. Needs the owner's final approval.
+1. DONE 29 Nov 2026: demo video uploaded to public YouTube (https://www.youtube.com/watch?v=rLEu8jLVZRs); URL pasted above and in the README.
 2. Submit on Devpost with this draft (title, description, repo URL, app URL, video URL, Kiro write-up). Needs the owner's final approval. Deadline 5 Dec 2026 06:00 WITA.
 3. Optional Bonus Blog Prize: publish a public blog post about Kiro and the project during the Submission Period, mentioning Kiroween 2026, and link it in the submission. NOT done; needs the owner's approval to publish.
 4. Optional Social Blitz Prize: publish a public social post starting with #KiroweenHackathon26 about a favorite thing about Kiro and how it changed the development approach, and link it in the submission. NOT done; needs the owner's approval to publish.
