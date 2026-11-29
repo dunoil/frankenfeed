@@ -72,7 +72,7 @@ Honest note: the scoring formula change (1.0.0 to 1.1.0, GitHub popularity from 
 
 1. DONE 29 Nov 2026: demo video uploaded to public YouTube (https://www.youtube.com/watch?v=rLEu8jLVZRs); URL pasted above and in the README.
 2. DONE 29 Nov 2026 08:50 WITA: submitted on Devpost (submission 1324953), verified 5/5 steps done on the manage page and SUBMITTED TO Kiroween 2026 on the public page https://devpost.com/software/frankenfeed. Editable until the deadline.
-3. Optional Bonus Blog Prize: publish a public blog post about Kiro and the project during the Submission Period, mentioning Kiroween 2026, and link it in the submission. NOT done; needs the owner's approval to publish.
+3. Optional Bonus Blog Prize: SKIPPED by owner decision 29 Nov 2026, not needed.
 4. DONE 29 Nov 2026 09:06 WITA: Social Blitz post published: https://x.com/dunoil/status/2126845124835786805 (273 chars, exact approved text, verified live). URL being added to the submission.
 5. Optional: a free external uptime check for the Render service (the app must stay up until 29 Jan 2027). Deferred; needs a third-party account.
 6. Deliberately deferred by design, disclosed in the README: there is no in-UI personalisation editor (the deployed demo runs the example profile; cloning the repo lets you use your own list).
