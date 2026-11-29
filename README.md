@@ -126,4 +126,4 @@ The live app runs on Render (free tier, Singapore, Node 24), auto-deployed from 
 
 - 28 Nov 2026: credits redeemed and verified (4,000 available). Spec written; tasks 1 to 10 implemented and documented.
 - 28 Nov 2026 23:42 WITA: deployed to Render (free tier, Singapore) at https://frankenfeed.onrender.com.
-- 29 Nov 2026: pre-submission hardening (formula 1.1.0, hooks, MCP config, property tests, live smoke test). Demo video ready (85.80 s, judged 90/100); uploaded to public YouTube 29 Nov 2026: https://www.youtube.com/watch?v=rLEu8jLVZRs. Devpost submission pending owner approval.
+- 29 Nov 2026: pre-submission hardening (formula 1.1.0, hooks, MCP config, property tests, live smoke test). Demo video ready (85.80 s, judged 90/100); uploaded to public YouTube 29 Nov 2026: https://www.youtube.com/watch?v=rLEu8jLVZRs. Submitted to Devpost 29 Nov 2026: https://devpost.com/software/frankenfeed.

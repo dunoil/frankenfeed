@@ -1,6 +1,6 @@
 # Devpost submission draft: FrankenFeed (Kiroween 2026)
 
-Status: DRAFT, ready to paste. Do NOT submit until the owner approves. Demo video uploaded to public YouTube 29 Nov 2026: https://www.youtube.com/watch?v=rLEu8jLVZRs. This draft has not been pasted into Devpost yet.
+Status: SUBMITTED 29 Nov 2026 08:50 WITA (submission 1324953). Public project page: https://devpost.com/software/frankenfeed. Editable until the deadline 4 Dec 2026 14:00 PT = 5 Dec 2026 06:00 WITA. Demo video: https://www.youtube.com/watch?v=rLEu8jLVZRs.
 Submission deadline: 4 Dec 2026 14:00 PT = 5 Dec 2026 06:00 WITA. Submitting early is safe; Devpost drafts can be updated until the deadline.
 
 ## Title
@@ -71,7 +71,7 @@ Honest note: the scoring formula change (1.0.0 to 1.1.0, GitHub popularity from 
 ## Gaps and what still needs the owner
 
 1. DONE 29 Nov 2026: demo video uploaded to public YouTube (https://www.youtube.com/watch?v=rLEu8jLVZRs); URL pasted above and in the README.
-2. Submit on Devpost with this draft (title, description, repo URL, app URL, video URL, Kiro write-up). Needs the owner's final approval. Deadline 5 Dec 2026 06:00 WITA.
+2. DONE 29 Nov 2026 08:50 WITA: submitted on Devpost (submission 1324953), verified 5/5 steps done on the manage page and SUBMITTED TO Kiroween 2026 on the public page https://devpost.com/software/frankenfeed. Editable until the deadline.
 3. Optional Bonus Blog Prize: publish a public blog post about Kiro and the project during the Submission Period, mentioning Kiroween 2026, and link it in the submission. NOT done; needs the owner's approval to publish.
 4. Optional Social Blitz Prize: publish a public social post starting with #KiroweenHackathon26 about a favorite thing about Kiro and how it changed the development approach, and link it in the submission. NOT done; needs the owner's approval to publish.
 5. Optional: a free external uptime check for the Render service (the app must stay up until 29 Jan 2027). Deferred; needs a third-party account.
